@@ -19,8 +19,8 @@
       "versions": [
         {
           "version": "0.1.1",
-          "date": "2026-12-15T20:05:00Z",
-          "localizedDescription": "Version initiale mobile Liko iOS 26+ (120Hz / 60Hz).",
+          "date": "2026-12-15T20:14:36.045Z",
+          "localizedDescription": "Liko v0.1.1 — Mise à jour automatique.",
           "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.1/Liko-0.1.1.ipa",
           "size": 0,
           "minOSVersion": "18.0"
