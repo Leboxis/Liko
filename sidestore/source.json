@@ -16,40 +16,7 @@
       "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
       "tintColor": "#FF007A",
       "category": "utilities",
-      "versions": [
-        {
-          "version": "0.1.4",
-          "date": "2026-12-15T21:27:06.784Z",
-          "localizedDescription": "Liko v0.1.4 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.4/Liko-0.1.4.ipa",
-          "size": 0,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.3",
-          "date": "2026-12-15T21:01:50.928Z",
-          "localizedDescription": "Liko v0.1.3 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.3/Liko-0.1.3.ipa",
-          "size": 0,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.2",
-          "date": "2026-12-15T20:52:58.600Z",
-          "localizedDescription": "Liko v0.1.2 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.2/Liko-0.1.2.ipa",
-          "size": 0,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.1",
-          "date": "2026-12-15T20:14:36.045Z",
-          "localizedDescription": "Liko v0.1.1 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.1/Liko-0.1.1.ipa",
-          "size": 0,
-          "minOSVersion": "18.0"
-        }
-      ],
+      "versions": [],
       "appPermissions": {
         "entitlements": [],
         "privacy": {}

@@ -13,6 +13,8 @@ jobs:
     name: Verify & Auto-Increment Version (+1)
     if: "!startsWith(github.event.head_commit.message, 'chore(release):') && !startsWith(github.event.head_commit.message, 'chore(sidestore):')"
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,16 +46,98 @@ jobs:
       - name: Run Rust workspace tests
         run: cargo test --manifest-path src-tauri/Cargo.toml --workspace
 
-      - name: Increment version (+1) & update SideStore JSON
+      - name: Increment version (+1)
         id: bump
         shell: pwsh
         run: |
           $next = node scripts/bump-version.mjs
           Write-Output "version=$next" >> $env:GITHUB_OUTPUT
-          node scripts/update-sidestore-source.mjs $next
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml sidestore/source.json
+          git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml
           git commit -m "chore(release): v$next"
           git tag "v$next"
           git push origin main --follow-tags
+
+  build-ios-ipa:
+    name: Build iOS .ipa & Publish SideStore Release
+    needs: verify-and-bump
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust & iOS target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install dependencies & build frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Initialize Tauri iOS & build unsigned .ipa
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.verify-and-bump.outputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(node -p "require('./package.json').version")
+          fi
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Building Liko v$VERSION"
+
+          npx tauri ios init --ci
+          PBXPROJ=$(find src-tauri/gen/apple -name "project.pbxproj" | head -n 1)
+          echo "Patching unsigned build settings in $PBXPROJ"
+          sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; CODE_SIGNING_ALLOWED = NO; CODE_SIGNING_REQUIRED = NO; CODE_SIGN_IDENTITY = "";/g' "$PBXPROJ"
+
+          npx tauri ios build --target aarch64 --ci || true
+          APP_PATH=$(find src-tauri/gen/apple/build "$HOME/Library/Developer/Xcode/DerivedData" -name "Liko.app" -type d 2>/dev/null | head -n 1 || true)
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: Liko.app was not produced!"
+            exit 1
+          fi
+          echo "Found Liko.app at $APP_PATH"
+          rm -rf Payload "Liko-${VERSION}.ipa"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry "Liko-${VERSION}.ipa" Payload
+          ls -lh "Liko-${VERSION}.ipa"
+
+      - name: Publish GitHub Release & update SideStore source.json
+        run: |
+          set -euo pipefail
+          IPA="Liko-${APP_VERSION}.ipa"
+          TAG="v${APP_VERSION}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$IPA" \
+              --title "Liko $TAG" \
+              --notes "Build iOS automatique ($TAG) pour SideStore / LiveContainer."
+          else
+            gh release upload "$TAG" "$IPA" --clobber
+          fi
+
+          node scripts/update-sidestore-source.mjs "$APP_VERSION" "$IPA"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sidestore/source.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(sidestore): update source.json for ${TAG} [skip ci]"
+            git push origin main
+          fi
