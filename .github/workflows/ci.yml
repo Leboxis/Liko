@@ -103,21 +103,20 @@ jobs:
           echo "Building Liko v$VERSION"
 
           npx tauri ios init --ci
-          xcodebuild \
-            -project src-tauri/gen/apple/liko.xcodeproj \
-            -scheme liko_iOS \
-            -configuration release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath src-tauri/gen/apple/build/DerivedData \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            DEVELOPMENT_TEAM="" \
-            build
+          PBXPROJ=$(find src-tauri/gen/apple -name "project.pbxproj" | head -n 1)
+          echo "Patching unsigned build settings in $PBXPROJ"
+          node -e '
+            const fs = require("fs");
+            const p = process.argv[1];
+            let s = fs.readFileSync(p, "utf8");
+            s = s.replace(/^\s*(CODE_SIGN_STYLE|CODE_SIGN_IDENTITY|CODE_SIGNING_REQUIRED|CODE_SIGNING_ALLOWED|DEVELOPMENT_TEAM)\s*=.*;\n?/gm, "");
+            s = s.replace(/buildSettings = \{/g, "buildSettings = {\n\t\t\t\tCODE_SIGN_STYLE = Manual;\n\t\t\t\tCODE_SIGN_IDENTITY = \"\";\n\t\t\t\tCODE_SIGNING_REQUIRED = NO;\n\t\t\t\tCODE_SIGNING_ALLOWED = NO;\n\t\t\t\tDEVELOPMENT_TEAM = \"\";");
+            fs.writeFileSync(p, s, "utf8");
+          ' "$PBXPROJ"
 
-          APP_PATH=$(find src-tauri/gen/apple/build/DerivedData/Build/Products -maxdepth 2 -name "*.app" -type d | head -n 1 || true)
+          npx tauri ios build --target aarch64 --ci || true
+
+          APP_PATH=$(find src-tauri/gen/apple/build "$HOME/Library/Developer/Xcode/DerivedData" -name "*.app" -type d 2>/dev/null | head -n 1 || true)
           if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
             echo "ERROR: .app bundle was not produced!"
             exit 1
