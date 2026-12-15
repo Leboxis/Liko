@@ -4,7 +4,7 @@ resolver = "2"
 
 [package]
 name = "liko"
-version = "0.1.5"
+version = "0.1.6"
 description = "Liko — Personal 120Hz Mobile Infomaniak kDrive Client"
 authors = ["Liko"]
 edition = "2021"
