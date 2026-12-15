@@ -511,7 +511,7 @@ export const useDriveStore = create<DriveState>((set, get) => ({
     });
   },
 
-  openFolder: async (dirId, name, forceRefresh = false, resetOrigin = false) => {
+  openFolder: async (rawDirId, name, forceRefresh = false, resetOrigin = false) => {
     const {
       view,
       sortBy,
@@ -523,6 +523,7 @@ export const useDriveStore = create<DriveState>((set, get) => ({
       activeCategoryIds,
       searchQuery,
     } = get();
+    const dirId = rawDirId > 0 ? rawDirId : rootFolder.id;
     let nextCrumbs = breadcrumbs;
     let nextOrigin: FolderOrigin | null = folderOrigin;
 

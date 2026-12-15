@@ -52,6 +52,7 @@ export const CategoryView = memo(function CategoryView({
   const [drawerMode, setDrawerMode] = useState<
     { kind: 'create' } | { kind: 'edit'; cat: Category } | null
   >(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [name, setName] = useState('');
   const [color, setColor] = useState(CAT_COLORS[0]);
   const [saving, setSaving] = useState(false);
@@ -95,12 +96,14 @@ export const CategoryView = memo(function CategoryView({
   const openCreate = () => {
     setName('');
     setColor(CAT_COLORS[0]);
+    setConfirmDelete(false);
     setDrawerMode({ kind: 'create' });
   };
 
   const openEdit = (cat: Category) => {
     setName(cat.name);
     setColor(cat.color || CAT_COLORS[0]);
+    setConfirmDelete(false);
     setDrawerMode({ kind: 'edit', cat });
   };
 
@@ -160,9 +163,11 @@ export const CategoryView = memo(function CategoryView({
       )}
 
       {orderedCategories.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 py-16 text-center text-ink-secondary">
-          <IconTag size={28} stroke={1.5} className="text-ink-muted" />
-          <p className="text-[14px]">Aucune catégorie disponible.</p>
+        <div className="flex min-h-[52dvh] flex-col items-center justify-center gap-3 pb-20 text-center text-ink-secondary">
+          <div className="flex size-14 items-center justify-center rounded-[18px] bg-tray border border-border-subtle text-ink-secondary">
+            <IconTag size={26} stroke={1.65} />
+          </div>
+          <p className="text-[14px] font-medium">Aucune catégorie disponible.</p>
         </div>
       ) : (
         <div data-testid="category-grid" className="grid grid-cols-2 gap-2.5">
@@ -242,20 +247,9 @@ export const CategoryView = memo(function CategoryView({
                           e.stopPropagation();
                           openEdit(cat);
                         }}
-                        className="flex size-6 items-center justify-center rounded-full text-ink-muted active:text-ink cursor-pointer"
+                        className="flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary active:text-ink cursor-pointer"
                       >
                         <IconEdit size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Supprimer ${cat.name}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void onDeleteCategory(cat.id);
-                        }}
-                        className="flex size-6 items-center justify-center rounded-full text-ink-muted active:text-[#EF4444] cursor-pointer"
-                      >
-                        <IconTrash size={14} />
                       </button>
                     </div>
                   )}
@@ -292,7 +286,7 @@ export const CategoryView = memo(function CategoryView({
               enterKeyHint="done"
               onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
             />
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-between px-1.5 py-1">
               {CAT_COLORS.map((c) => (
                 <button
                   key={c}
@@ -300,7 +294,7 @@ export const CategoryView = memo(function CategoryView({
                   aria-label={`Couleur ${c}`}
                   onClick={() => setColor(c)}
                   className={`size-8 rounded-full cursor-pointer transition-transform ${
-                    color === c ? 'scale-110 ring-2 ring-ink ring-offset-2 ring-offset-surface' : ''
+                    color === c ? 'scale-105 ring-2 ring-ink ring-offset-2 ring-offset-surface' : ''
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -309,6 +303,30 @@ export const CategoryView = memo(function CategoryView({
             <Button variant="accent" disabled={saving || !name.trim()} onClick={() => void handleSubmit()}>
               {drawerMode?.kind === 'edit' ? 'Enregistrer' : 'Créer la catégorie'}
             </Button>
+            {drawerMode?.kind === 'edit' && (
+              confirmDelete ? (
+                <div className="flex gap-2">
+                  <Button variant="secondary" className="flex-1" onClick={() => setConfirmDelete(false)}>
+                    Annuler
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    className="flex-1"
+                    onClick={async () => {
+                      await onDeleteCategory(drawerMode.cat.id);
+                      setDrawerMode(null);
+                    }}
+                  >
+                    Confirmer suppression
+                  </Button>
+                </div>
+              ) : (
+                <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
+                  <IconTrash size={16} />
+                  Supprimer cette catégorie
+                </Button>
+              )
+            )}
           </div>
         </DrawerContent>
       </Drawer>

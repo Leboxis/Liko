@@ -204,7 +204,7 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
         onPointerUp={(e) => finishSlide(e, true)}
         onPointerCancel={(e) => finishSlide(e, false)}
         style={{ touchAction: 'none' }}
-        className="pointer-events-auto liko-dock-glass relative flex w-full max-w-[366px] items-center justify-between rounded-full border border-border-default p-[6px] select-none"
+        className="pointer-events-auto liko-dock-glass relative flex w-full max-w-[366px] items-center justify-between overflow-hidden rounded-full border border-border-strong p-[6px] select-none"
       >
         {/* iOS 26 Liquid Glass Sliding Lens Capsule */}
         <motion.span
@@ -216,20 +216,18 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
             left: slotWidth > 0 ? PAD_PX : `${(displayedIdx * 100) / MOBILE_TABS.length}%`,
           }}
           animate={{
-            scale: isSliding ? 1.07 : 1,
+            scale: isSliding ? 1.03 : 1,
           }}
           transition={
             reduced
               ? { duration: 0.01 }
-              : { type: 'spring', stiffness: 480, damping: 30 }
+              : { type: 'spring', stiffness: 480, damping: 32 }
           }
           className={cn(
             'pointer-events-none absolute top-[6px] bottom-[6px] z-0 rounded-full border transition-colors duration-150 will-change-transform',
             isSliding
-              ? 'bg-surface/90 border-border-strong shadow-[0_6px_20px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.28)]'
-              : isCenterDisplayed
-                ? 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/30'
-                : 'bg-surface border-border-subtle shadow-[var(--shadow-xs)]',
+              ? 'bg-[var(--user-accent)]/18 border-[var(--user-accent)]/40 shadow-[0_4px_14px_rgba(0,0,0,0.18)]'
+              : 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/32',
           )}
         />
 
@@ -259,10 +257,10 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
                 {active ? (
                   <ActiveIcon
                     size={isCenter ? 21 : 20}
-                    style={isCenter ? { color: 'var(--user-accent)' } : undefined}
+                    style={{ color: 'var(--user-accent)' }}
                   />
                 ) : (
-                  <Icon size={isCenter ? 21 : 20} stroke={1.7} />
+                  <Icon size={isCenter ? 21 : 20} stroke={1.75} />
                 )}
                 {id === 'profile' && trashCount > 0 && !active && (
                   <span className="absolute right-0 top-0 size-1.5 rounded-full bg-[var(--user-accent)]" />
@@ -273,7 +271,7 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
                   'text-[10px] leading-[1.25] tracking-[-0.01em] truncate max-w-[64px]',
                   active ? 'font-semibold' : 'font-medium',
                 )}
-                style={active && isCenter ? { color: 'var(--user-accent)' } : undefined}
+                style={active ? { color: 'var(--user-accent)' } : undefined}
               >
                 {label}
               </span>

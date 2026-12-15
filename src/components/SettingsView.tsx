@@ -14,7 +14,7 @@ import { useDriveStore } from '@/stores/driveStore';
 import { usePrefsStore } from '@/stores/prefsStore';
 
 const ACCENT_PRESETS = [
-  { name: 'Rose Orvian', value: '#FF007A' },
+  { name: 'Rose Liko', value: '#FF007A' },
   { name: 'Bleu iOS', value: '#008AFD' },
   { name: 'Violet', value: '#5A0EF4' },
   { name: 'Orange', value: '#E85D22' },
@@ -74,7 +74,7 @@ export const SettingsView = memo(function SettingsView() {
             refreshRate={refreshRate}
             onChange={(val) => void updatePrefs({ refresh_rate: val })}
             options={[
-              { value: '120hz', label: '120Hz ProMotion' },
+              { value: '120hz', label: '120Hz Fluide' },
               { value: '60hz', label: '60Hz Éco' },
             ]}
           />
@@ -97,7 +97,7 @@ export const SettingsView = memo(function SettingsView() {
             <div>
               <p className="text-[14.5px] font-medium text-ink">Thème Sombre / Clair</p>
               <p className="text-[12px] text-ink-secondary">
-                Transition circulaire identique à Orvian PC
+                Transition circulaire fluide
               </p>
             </div>
             <ThemeToggle />
@@ -107,7 +107,7 @@ export const SettingsView = memo(function SettingsView() {
 
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-medium text-ink">Couleur d’accent</span>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-between px-1.5 py-1">
               {ACCENT_PRESETS.map((a) => {
                 const active = (prefs.accent || '#FF007A').toLowerCase() === a.value.toLowerCase();
                 return (
@@ -160,6 +160,16 @@ export const SettingsView = memo(function SettingsView() {
             label="Afficher les pastilles catégories"
             checked={prefs.show_categories}
             onCheckedChange={(v) => void updatePrefs({ show_categories: v })}
+          />
+          <SettingSwitch
+            label="Afficher les extensions"
+            checked={prefs.show_extension}
+            onCheckedChange={(v) => void updatePrefs({ show_extension: v })}
+          />
+          <SettingSwitch
+            label="Afficher la date"
+            checked={prefs.show_date}
+            onCheckedChange={(v) => void updatePrefs({ show_date: v })}
           />
         </div>
       </section>

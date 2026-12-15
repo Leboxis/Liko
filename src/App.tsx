@@ -1,7 +1,7 @@
 import { Suspense, lazy, startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
-import { IconFolderPlus, IconPlus, IconTrashX, IconUpload } from '@tabler/icons-react';
+import { IconFolderPlus, IconPlus, IconUpload } from '@tabler/icons-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ApiErrorToast, UndoToast } from '@/components/AppOverlays';
 import { BulkActionBar } from '@/components/BulkActionBar';
@@ -268,15 +268,20 @@ export default function App() {
   const handleSelectTab = useCallback(
     (tab: MobileTab) => {
       exitSelectMode();
+      const wasAlreadyDrive = activeTab === 'drive';
       startTransition(() => {
         setActiveTab(tab);
         if (tab === 'profile') setProfileSubView('hub');
       });
       if (tab === 'drive') {
         const st = useDriveStore.getState();
-        if (st.view !== 'drive') {
-          const cur = st.breadcrumbs.at(-1) ?? st.rootFolder;
-          void openFolder(cur.id, cur.name, false);
+        if (wasAlreadyDrive && st.view === 'drive' && st.breadcrumbs.length > 1) {
+          void openFolder(st.rootFolder.id, st.rootFolder.name, false, true);
+        } else if (st.view !== 'drive' || st.folderOrigin !== null) {
+          const cur = st.breadcrumbs.at(-1);
+          const target =
+            cur && cur.id > 0 && st.folderOrigin == null ? cur : st.rootFolder;
+          void openFolder(target.id, target.name, false, true);
         }
       } else if (tab === 'favorites') {
         void openSpecialView('favorites');
@@ -284,7 +289,7 @@ export default function App() {
         void openSpecialView('categories', null);
       }
     },
-    [exitSelectMode, openFolder, openSpecialView],
+    [activeTab, exitSelectMode, openFolder, openSpecialView],
   );
 
   const handleOpenSearch = useCallback(() => setSearchOpen(true), []);
@@ -458,7 +463,7 @@ export default function App() {
 
   if (activeTab === 'settings') {
     headerTitle = 'Réglages';
-    headerSubtitle = refreshRate === '120hz' ? '120Hz ProMotion' : '60Hz Éco';
+    headerSubtitle = refreshRate === '120hz' ? '120Hz Fluide' : '60Hz Éco';
   } else if (activeTab === 'categories') {
     if (isCategoryDrill) {
       const activeCat = categories.find((c) => c.id === activeCategoryId);
@@ -471,6 +476,7 @@ export default function App() {
       onBack = () => void openSpecialView('categories', null);
     } else {
       headerTitle = 'Catégories';
+      headerSubtitle = `${categories.length} catégorie(s)`;
     }
   } else if (activeTab === 'favorites') {
     headerTitle = 'Favoris';
@@ -532,7 +538,10 @@ export default function App() {
     ? pinnedSpaces.some((s) => s.folder_id === actionItem.id)
     : false;
 
-  const renderFiles = (emptyLabel: string) =>
+  const renderFiles = (
+    emptyLabel: string,
+    emptyKind: 'drive' | 'favorites' | 'trash' | 'recents' | 'search' = 'drive',
+  ) =>
     viewMode === 'grid' ? (
       <FileGrid
         items={visibleItems}
@@ -549,6 +558,7 @@ export default function App() {
         selecting={isSelecting}
         selectedIds={selectedIds}
         emptyLabel={emptyLabel}
+        emptyKind={emptyKind}
         onOpen={handleOpenItem}
         onOpenActions={setActionItem}
         onToggleSelect={toggleSelect}
@@ -568,6 +578,7 @@ export default function App() {
         selecting={isSelecting}
         selectedIds={selectedIds}
         emptyLabel={emptyLabel}
+        emptyKind={emptyKind}
         onOpen={handleOpenItem}
         onOpenActions={setActionItem}
         onToggleSelect={toggleSelect}
@@ -603,18 +614,7 @@ export default function App() {
         pickingRandom={pickingRandom}
         selecting={isSelecting}
         onToggleSelectMode={showFileControls ? handleToggleSelectMode : undefined}
-        rightSlot={
-          inTrash && visibleItems.length > 0 ? (
-            <Button
-              size="icon-sm"
-              variant="destructive"
-              aria-label="Vider la corbeille"
-              onClick={() => setConfirmEmptyTrash(true)}
-            >
-              <IconTrashX size={16} />
-            </Button>
-          ) : undefined
-        }
+        onEmptyTrash={inTrash && visibleItems.length > 0 ? () => setConfirmEmptyTrash(true) : undefined}
       />
 
       <main className="scroll-contain relative flex-1 min-h-0">
@@ -666,8 +666,9 @@ export default function App() {
                 }}
               />
             ))}
-          {activeTab === 'drive' && renderFiles(isSearchActive ? 'Aucun résultat' : 'Dossier vide')}
-          {activeTab === 'favorites' && renderFiles('Aucun favori pour le moment')}
+          {activeTab === 'drive' &&
+            renderFiles(isSearchActive ? 'Aucun résultat' : 'Dossier vide', isSearchActive ? 'search' : 'drive')}
+          {activeTab === 'favorites' && renderFiles('Aucun favori pour le moment', 'favorites')}
           {activeTab === 'profile' && profileSubView === 'hub' && (
             <ProfileView onOpenSubView={handleOpenProfileSub} />
           )}
@@ -678,10 +679,10 @@ export default function App() {
           )}
           {activeTab === 'profile' &&
             profileSubView === 'recents' &&
-            renderFiles('Aucun fichier récent')}
+            renderFiles('Aucun fichier récent', 'recents')}
           {activeTab === 'profile' &&
             profileSubView === 'trash' &&
-            renderFiles('La corbeille est vide')}
+            renderFiles('La corbeille est vide', 'trash')}
         </motion.div>
       </main>
 
@@ -691,7 +692,7 @@ export default function App() {
           type="button"
           aria-label="Ajouter un fichier ou dossier"
           onClick={() => setCreateMenuOpen(true)}
-          className="fixed right-4 bottom-[92px] z-20 flex size-13 items-center justify-center rounded-full bg-[var(--user-accent)] text-white shadow-[var(--shadow-fab-blue)] active:scale-90 transition-transform cursor-pointer will-change-transform"
+          className="fixed right-4 bottom-[92px] z-20 flex size-13 items-center justify-center rounded-full bg-[var(--user-accent)] text-white shadow-[0_8px_22px_rgba(0,0,0,0.32)] active:scale-90 transition-transform cursor-pointer will-change-transform"
         >
           <IconPlus size={24} stroke={2.2} />
         </button>

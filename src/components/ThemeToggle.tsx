@@ -77,7 +77,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
       onClick={handleToggle}
       className={cn(
-        'size-10 rounded-full bg-tray border border-border-subtle flex items-center justify-center text-ink-secondary active:scale-[0.94] transition-transform cursor-pointer overflow-hidden',
+        'size-10 rounded-full bg-tray border border-border-default flex items-center justify-center text-ink active:scale-[0.94] transition-transform cursor-pointer overflow-hidden',
         className,
       )}
     >
@@ -91,7 +91,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
             transition={iconTransition}
             className="flex items-center justify-center"
           >
-            <IconMoon size={18} stroke={1.75} />
+            <IconMoon size={18} stroke={1.9} />
           </motion.span>
         ) : (
           <motion.span
@@ -102,7 +102,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
             transition={iconTransition}
             className="flex items-center justify-center"
           >
-            <IconSun size={18} stroke={1.75} />
+            <IconSun size={18} stroke={1.9} />
           </motion.span>
         )}
       </AnimatePresence>

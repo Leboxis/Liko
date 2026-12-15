@@ -1,13 +1,17 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import {
   IconAdjustmentsHorizontal,
   IconCheckbox,
   IconChevronLeft,
   IconDice5,
+  IconDots,
   IconLayoutGrid,
   IconList,
   IconSearch,
+  IconTrashX,
 } from '@tabler/icons-react';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
 interface MobileHeaderProps {
@@ -25,6 +29,7 @@ interface MobileHeaderProps {
   pickingRandom?: boolean;
   selecting?: boolean;
   onToggleSelectMode?: () => void;
+  onEmptyTrash?: () => void;
   rightSlot?: ReactNode;
 }
 
@@ -43,106 +48,171 @@ export const MobileHeader = memo(function MobileHeader({
   pickingRandom = false,
   selecting = false,
   onToggleSelectMode,
+  onEmptyTrash,
   rightSlot,
 }: MobileHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const hasOverflowMenu = Boolean(
+    onOpenFilters || onToggleViewMode || onToggleSelectMode || onRandomMedia || onEmptyTrash,
+  );
+
   return (
-    <header className="liko-glass sticky top-0 z-20 shrink-0 border-b border-border-subtle safe-top">
-      <div className="flex h-[54px] items-center justify-between gap-2 px-3">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          {canGoBack && onBack && (
-            <button
-              type="button"
-              aria-label="Retour"
-              onClick={onBack}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink active:scale-[0.92] active:bg-surface-hover transition-transform cursor-pointer"
-            >
-              <IconChevronLeft size={22} stroke={1.9} />
-            </button>
-          )}
-          <div className="min-w-0 flex-1 pl-1">
-            <h1 className="truncate text-[18px] font-semibold leading-tight tracking-[-0.025em] text-ink">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="truncate text-[11px] font-medium text-ink-secondary tabular-data">
-                {subtitle}
-              </p>
+    <>
+      <header className="liko-glass sticky top-0 z-20 shrink-0 border-b border-border-subtle safe-top">
+        <div className="flex h-[54px] items-center justify-between gap-2 px-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            {canGoBack && onBack && (
+              <button
+                type="button"
+                aria-label="Retour"
+                onClick={onBack}
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink active:scale-[0.92] active:bg-surface-hover transition-transform cursor-pointer"
+              >
+                <IconChevronLeft size={22} stroke={1.9} />
+              </button>
             )}
+            <div className="min-w-0 flex-1 pl-1">
+              <h1 className="truncate text-[18px] font-semibold leading-tight tracking-[-0.025em] text-ink">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="truncate text-[11px] font-medium text-ink-secondary tabular-data">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {showSearch && onOpenSearch && (
+              <button
+                type="button"
+                aria-label="Rechercher"
+                onClick={onOpenSearch}
+                className="flex size-10 items-center justify-center rounded-full bg-tray border border-border-default text-ink active:scale-[0.94] transition-transform cursor-pointer"
+              >
+                <IconSearch size={18} stroke={1.85} />
+              </button>
+            )}
+            {hasOverflowMenu && (
+              <button
+                type="button"
+                aria-label="Options d’affichage"
+                onClick={() => setMenuOpen(true)}
+                className={cn(
+                  'relative flex size-10 items-center justify-center rounded-full border active:scale-[0.94] transition-transform cursor-pointer',
+                  hasActiveFilters || selecting
+                    ? 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/40 text-[var(--user-accent)]'
+                    : 'bg-tray border-border-default text-ink',
+                )}
+              >
+                <IconDots size={19} stroke={1.9} />
+                {(hasActiveFilters || selecting) && (
+                  <span className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--user-accent)]" />
+                )}
+              </button>
+            )}
+            {rightSlot}
           </div>
         </div>
+      </header>
 
-        <div className="flex shrink-0 items-center gap-1">
-          {onRandomMedia && (
-            <button
-              type="button"
-              aria-label="Média aléatoire"
-              disabled={pickingRandom}
-              onClick={onRandomMedia}
-              className="flex size-9 items-center justify-center rounded-full bg-tray border border-border-subtle text-ink-secondary active:scale-[0.94] transition-transform cursor-pointer disabled:opacity-50"
-            >
-              <IconDice5 size={17} stroke={1.75} className={pickingRandom ? 'animate-spin' : undefined} />
-            </button>
-          )}
-          {onToggleSelectMode && (
-            <button
-              type="button"
-              aria-label={selecting ? 'Quitter la sélection' : 'Sélection multiple'}
-              onClick={onToggleSelectMode}
-              className={cn(
-                'flex size-9 items-center justify-center rounded-full border active:scale-[0.94] transition-transform cursor-pointer',
-                selecting
-                  ? 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/40 text-[var(--user-accent)]'
-                  : 'bg-tray border-border-subtle text-ink-secondary',
-              )}
-            >
-              <IconCheckbox size={17} stroke={1.75} />
-            </button>
-          )}
-          {showSearch && onOpenSearch && (
-            <button
-              type="button"
-              aria-label="Rechercher"
-              onClick={onOpenSearch}
-              className="flex size-9 items-center justify-center rounded-full bg-tray border border-border-subtle text-ink-secondary active:scale-[0.94] transition-transform cursor-pointer"
-            >
-              <IconSearch size={17} stroke={1.75} />
-            </button>
-          )}
-          {onOpenFilters && (
-            <button
-              type="button"
-              aria-label="Trier et filtrer"
-              onClick={onOpenFilters}
-              className={cn(
-                'relative flex size-9 items-center justify-center rounded-full border text-ink-secondary active:scale-[0.94] transition-transform cursor-pointer',
-                hasActiveFilters
-                  ? 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/35 text-[var(--user-accent)]'
-                  : 'bg-tray border-border-subtle',
-              )}
-            >
-              <IconAdjustmentsHorizontal size={17} stroke={1.75} />
-              {hasActiveFilters && (
-                <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-[var(--user-accent)]" />
-              )}
-            </button>
-          )}
-          {viewMode && onToggleViewMode && (
-            <button
-              type="button"
-              aria-label={viewMode === 'grid' ? 'Vue liste' : 'Vue grille'}
-              onClick={onToggleViewMode}
-              className="flex size-9 items-center justify-center rounded-full bg-tray border border-border-subtle text-ink-secondary active:scale-[0.94] transition-transform cursor-pointer"
-            >
-              {viewMode === 'grid' ? (
-                <IconList size={17} stroke={1.75} />
-              ) : (
-                <IconLayoutGrid size={17} stroke={1.75} />
-              )}
-            </button>
-          )}
-          {rightSlot}
-        </div>
-      </div>
-    </header>
+      <Drawer open={menuOpen} onOpenChange={setMenuOpen}>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Options</DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col gap-1 px-4 pb-6">
+            {viewMode && onToggleViewMode && (
+              <MenuRow
+                icon={viewMode === 'grid' ? <IconList size={19} /> : <IconLayoutGrid size={19} />}
+                label={viewMode === 'grid' ? 'Passer en vue liste' : 'Passer en vue grille'}
+                onClick={() => {
+                  onToggleViewMode();
+                  setMenuOpen(false);
+                }}
+              />
+            )}
+            {onOpenFilters && (
+              <MenuRow
+                icon={<IconAdjustmentsHorizontal size={19} />}
+                label={hasActiveFilters ? 'Trier et filtrer (actifs)' : 'Trier et filtrer'}
+                accent={hasActiveFilters}
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenFilters();
+                }}
+              />
+            )}
+            {onToggleSelectMode && (
+              <MenuRow
+                icon={<IconCheckbox size={19} />}
+                label={selecting ? 'Quitter la sélection multiple' : 'Sélection multiple'}
+                accent={selecting}
+                onClick={() => {
+                  onToggleSelectMode();
+                  setMenuOpen(false);
+                }}
+              />
+            )}
+            {onRandomMedia && (
+              <MenuRow
+                icon={<IconDice5 size={19} className={pickingRandom ? 'animate-spin' : undefined} />}
+                label="Ouvrir un média aléatoire"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onRandomMedia();
+                }}
+              />
+            )}
+            {onEmptyTrash && (
+              <>
+                <Separator className="my-1.5" />
+                <MenuRow
+                  icon={<IconTrashX size={19} />}
+                  label="Vider la corbeille"
+                  destructive
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onEmptyTrash();
+                  }}
+                />
+              </>
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </>
   );
 });
+
+function MenuRow({
+  icon,
+  label,
+  accent = false,
+  destructive = false,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  accent?: boolean;
+  destructive?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'flex min-h-[48px] w-full items-center gap-3 rounded-[14px] px-3.5 text-[14.5px] font-medium active:bg-surface-hover transition-colors cursor-pointer',
+        destructive ? 'text-[#EF4444]' : accent ? 'text-[var(--user-accent)]' : 'text-ink',
+      )}
+    >
+      <span className={destructive ? 'text-[#EF4444]' : accent ? 'text-[var(--user-accent)]' : 'text-ink-secondary'}>
+        {icon}
+      </span>
+      <span>{label}</span>
+    </button>
+  );
+}

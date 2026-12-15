@@ -1,0 +1,36 @@
+{
+  "name": "Liko — Personal kDrive",
+  "identifier": "com.liko.kdrive.source",
+  "subtitle": "Client personnel Infomaniak kDrive 120Hz (iOS 26+)",
+  "description": "Source personnelle pour installer et mettre à jour Liko dans SideStore et LiveContainer.",
+  "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
+  "headerURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
+  "tintColor": "#FF007A",
+  "apps": [
+    {
+      "name": "Liko",
+      "bundleIdentifier": "com.liko.kdrive",
+      "developerName": "Leboxis",
+      "subtitle": "Client kDrive 120Hz",
+      "localizedDescription": "Client personnel Infomaniak kDrive 120Hz pour iOS 26+ avec lecteur vidéo natif customisé, barre Liquid Glass slidable et mode 60Hz.",
+      "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
+      "tintColor": "#FF007A",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-15T20:05:00Z",
+          "localizedDescription": "Version initiale mobile Liko iOS 26+ (120Hz / 60Hz).",
+          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.1/Liko-0.1.1.ipa",
+          "size": 0,
+          "minOSVersion": "18.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}

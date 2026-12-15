@@ -105,31 +105,37 @@ export function MobileFilterBar({ open, onOpenChange }: MobileFilterBarProps) {
             />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-              Orientation vidéo
-            </span>
-            <SegmentedControl
-              layoutId="liko-orient-filter"
-              options={ORIENTATION_FILTERS}
-              value={videoOrientationFilter}
-              onChange={(o) => void setVideoOrientationFilter(o)}
-              refreshRate={refreshRate}
-            />
-          </div>
+          {(fileTypeFilter === 'video' ||
+            videoOrientationFilter !== 'all' ||
+            videoQualityFilter !== 'all') && (
+            <>
+              <div className="flex flex-col gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                  Orientation vidéo
+                </span>
+                <SegmentedControl
+                  layoutId="liko-orient-filter"
+                  options={ORIENTATION_FILTERS}
+                  value={videoOrientationFilter}
+                  onChange={(o) => void setVideoOrientationFilter(o)}
+                  refreshRate={refreshRate}
+                />
+              </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-              Qualité vidéo
-            </span>
-            <SegmentedControl
-              layoutId="liko-quality-filter"
-              options={QUALITY_FILTERS}
-              value={videoQualityFilter}
-              onChange={(q) => void setVideoQualityFilter(q)}
-              refreshRate={refreshRate}
-            />
-          </div>
+              <div className="flex flex-col gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                  Qualité vidéo
+                </span>
+                <SegmentedControl
+                  layoutId="liko-quality-filter"
+                  options={QUALITY_FILTERS}
+                  value={videoQualityFilter}
+                  onChange={(q) => void setVideoQualityFilter(q)}
+                  refreshRate={refreshRate}
+                />
+              </div>
+            </>
+          )}
 
           <div className="flex gap-2 pt-1">
             <Button

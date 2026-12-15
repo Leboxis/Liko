@@ -73,8 +73,8 @@ describe('FileGrid, FileList & MobileActionSheet', () => {
       />,
     );
     expect(screen.getByText('Aperçu QuickLook')).toBeInTheDocument();
-    expect(screen.getByText('Retirer des favoris')).toBeInTheDocument();
-    expect(screen.getByText('Renommer')).toBeInTheDocument();
-    expect(screen.getByText('Mettre à la corbeille')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retirer des favoris' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Renommer' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mettre à la corbeille' })).toBeInTheDocument();
   });
 });

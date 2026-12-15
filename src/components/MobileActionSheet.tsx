@@ -15,7 +15,13 @@ import {
   IconTrash,
   IconTrashX,
 } from '@tabler/icons-react';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer';
 import { Separator } from '@/components/ui/separator';
 import { formatBytes } from '@/lib/format';
 import type { Category, FileItem } from '@/lib/tauri';
@@ -75,165 +81,182 @@ export function MobileActionSheet({
               </DrawerDescription>
             </DrawerHeader>
 
-            <div className="scroll-contain flex flex-col gap-1 px-4 pb-6">
+            <div className="scroll-contain flex flex-col gap-2 px-4 pb-6">
               {!inTrash ? (
                 <>
-                  <ActionRow
-                    icon={<IconEye size={19} />}
-                    label={item.type === 'dir' ? 'Ouvrir le dossier' : 'Aperçu QuickLook'}
-                    onClick={() => {
-                      onClose();
-                      onOpen(item);
-                    }}
-                  />
-                  {onSelectItem && (
-                    <ActionRow
-                      icon={<IconCheckbox size={19} />}
-                      label="Sélectionner"
+                  {/* iOS Share Sheet style 4-column quick actions */}
+                  <div className="grid grid-cols-4 gap-2 pb-1">
+                    <QuickTile
+                      icon={
+                        item.is_favorite ? (
+                          <IconStarFilled size={20} className="text-[#FBBF24]" />
+                        ) : (
+                          <IconStar size={20} />
+                        )
+                      }
+                      label={item.is_favorite ? 'Retirer des favoris' : 'Favori'}
+                      shortLabel={item.is_favorite ? 'Retirer' : 'Favori'}
                       onClick={() => {
-                        onSelectItem(item);
+                        onToggleFavorite(item);
                         onClose();
                       }}
                     />
-                  )}
-                  {item.type === 'dir' && onTogglePin && (
-                    <ActionRow
-                      icon={isPinned ? <IconPinnedOff size={19} /> : <IconPin size={19} />}
-                      label={isPinned ? 'Désépingler' : 'Épingler en accès rapide'}
+                    <QuickTile
+                      icon={<IconDownload size={20} />}
+                      label="Télécharger"
+                      shortLabel="Sauver"
                       onClick={() => {
-                        onTogglePin(item);
+                        onDownload(item);
                         onClose();
                       }}
                     />
-                  )}
-                  <ActionRow
-                    icon={
-                      item.is_favorite ? (
-                        <IconStarFilled size={19} className="text-[#FBBF24]" />
-                      ) : (
-                        <IconStar size={19} />
-                      )
-                    }
-                    label={item.is_favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                    onClick={() => {
-                      onToggleFavorite(item);
-                      onClose();
-                    }}
-                  />
-                  <ActionRow
-                    icon={<IconDownload size={19} />}
-                    label="Télécharger"
-                    onClick={() => {
-                      onDownload(item);
-                      onClose();
-                    }}
-                  />
+                    <QuickTile
+                      icon={<IconEdit size={20} />}
+                      label="Renommer"
+                      shortLabel="Renommer"
+                      onClick={() => {
+                        onClose();
+                        onRename(item);
+                      }}
+                    />
+                    <QuickTile
+                      icon={<IconTrash size={20} />}
+                      label="Mettre à la corbeille"
+                      shortLabel="Corbeille"
+                      destructive
+                      onClick={() => {
+                        onClose();
+                        onTrash(item, false);
+                      }}
+                    />
+                  </div>
 
-                  <Separator className="my-1.5" />
-
-                  <ActionRow
-                    icon={<IconEdit size={19} />}
-                    label="Renommer"
-                    onClick={() => {
-                      onClose();
-                      onRename(item);
-                    }}
-                  />
-                  {item.type === 'dir' && (
+                  <div className="overflow-hidden rounded-[16px] border border-border-subtle bg-tray/50">
                     <ActionRow
-                      icon={<IconPalette size={19} />}
-                      label="Couleur du dossier"
+                      icon={<IconEye size={18} />}
+                      label={item.type === 'dir' ? 'Ouvrir le dossier' : 'Aperçu QuickLook'}
                       onClick={() => {
                         onClose();
-                        onFolderColor(item);
+                        onOpen(item);
                       }}
                     />
-                  )}
-                  <ActionRow
-                    icon={<IconFolderShare size={19} />}
-                    label="Déplacer vers…"
-                    onClick={() => {
-                      onClose();
-                      onMove(item);
-                    }}
-                  />
-                  <ActionRow
-                    icon={<IconCopy size={19} />}
-                    label="Copier / Dupliquer"
-                    onClick={() => {
-                      onClose();
-                      onCopy(item);
-                    }}
-                  />
-                  <ActionRow
-                    icon={<IconCopy size={19} />}
-                    label="Dupliquer ici"
-                    onClick={() => {
-                      onClose();
-                      onDuplicate(item);
-                    }}
-                  />
+                    {onSelectItem && (
+                      <>
+                        <Separator />
+                        <ActionRow
+                          icon={<IconCheckbox size={18} />}
+                          label="Sélectionner"
+                          onClick={() => {
+                            onSelectItem(item);
+                            onClose();
+                          }}
+                        />
+                      </>
+                    )}
+                    {item.type === 'dir' && onTogglePin && (
+                      <>
+                        <Separator />
+                        <ActionRow
+                          icon={isPinned ? <IconPinnedOff size={18} /> : <IconPin size={18} />}
+                          label={isPinned ? 'Désépingler' : 'Épingler en accès rapide'}
+                          onClick={() => {
+                            onTogglePin(item);
+                            onClose();
+                          }}
+                        />
+                      </>
+                    )}
+                    {item.type === 'dir' && (
+                      <>
+                        <Separator />
+                        <ActionRow
+                          icon={<IconPalette size={18} />}
+                          label="Couleur du dossier"
+                          onClick={() => {
+                            onClose();
+                            onFolderColor(item);
+                          }}
+                        />
+                      </>
+                    )}
+                    <Separator />
+                    <ActionRow
+                      icon={<IconFolderShare size={18} />}
+                      label="Déplacer vers…"
+                      onClick={() => {
+                        onClose();
+                        onMove(item);
+                      }}
+                    />
+                    <Separator />
+                    <ActionRow
+                      icon={<IconCopy size={18} />}
+                      label="Copier vers…"
+                      onClick={() => {
+                        onClose();
+                        onCopy(item);
+                      }}
+                    />
+                    <Separator />
+                    <ActionRow
+                      icon={<IconCopy size={18} />}
+                      label="Dupliquer ici"
+                      onClick={() => {
+                        onClose();
+                        onDuplicate(item);
+                      }}
+                    />
+                  </div>
 
                   {categories.length > 0 && (
-                    <>
-                      <Separator className="my-1.5" />
-                      <div className="px-2 py-1.5">
-                        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-                          <IconTag size={13} />
-                          Catégories
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {categories.map((cat) => {
-                            const active = assignedIds.has(cat.id);
-                            return (
-                              <button
-                                key={cat.id}
-                                type="button"
-                                onClick={() => onToggleCategory(item, cat.id, !active)}
-                                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors cursor-pointer ${
-                                  active
-                                    ? 'border-[var(--user-accent)] bg-[var(--user-accent)]/14 text-ink'
-                                    : 'border-border-subtle bg-tray text-ink-secondary'
-                                }`}
-                              >
-                                <span
-                                  className="size-2 rounded-full"
-                                  style={{ backgroundColor: cat.color || 'var(--accent-blue)' }}
-                                />
-                                {cat.name}
-                              </button>
-                            );
-                          })}
-                        </div>
+                    <div className="rounded-[16px] border border-border-subtle bg-tray/50 p-3">
+                      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                        <IconTag size={13} />
+                        Catégories
                       </div>
-                    </>
+                      <div className="flex flex-wrap gap-1.5">
+                        {categories.map((cat) => {
+                          const active = assignedIds.has(cat.id);
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => onToggleCategory(item, cat.id, !active)}
+                              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-[var(--user-accent)] bg-[var(--user-accent)]/14 text-ink'
+                                  : 'border-border-subtle bg-surface text-ink-secondary'
+                              }`}
+                            >
+                              <span
+                                className="size-2 rounded-full"
+                                style={{ backgroundColor: cat.color || 'var(--accent-blue)' }}
+                              />
+                              {cat.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
-
-                  <Separator className="my-1.5" />
-                  <ActionRow
-                    icon={<IconTrash size={19} />}
-                    label="Mettre à la corbeille"
-                    destructive
-                    onClick={() => {
-                      onClose();
-                      onTrash(item, false);
-                    }}
-                  />
                 </>
               ) : (
-                <>
+                <div className="overflow-hidden rounded-[16px] border border-border-subtle bg-tray/50">
                   {onRestore && (
-                    <ActionRow
-                      icon={<IconRestore size={19} />}
-                      label="Restaurer"
-                      onClick={() => {
-                        onClose();
-                        onRestore(item);
-                      }}
-                    />
+                    <>
+                      <ActionRow
+                        icon={<IconRestore size={18} />}
+                        label="Restaurer"
+                        onClick={() => {
+                          onClose();
+                          onRestore(item);
+                        }}
+                      />
+                      <Separator />
+                    </>
                   )}
                   <ActionRow
-                    icon={<IconTrashX size={19} />}
+                    icon={<IconTrashX size={18} />}
                     label="Supprimer définitivement"
                     destructive
                     onClick={() => {
@@ -241,13 +264,43 @@ export function MobileActionSheet({
                       onTrash(item, true);
                     }}
                   />
-                </>
+                </div>
               )}
             </div>
           </>
         )}
       </DrawerContent>
     </Drawer>
+  );
+}
+
+function QuickTile({
+  icon,
+  label,
+  shortLabel,
+  destructive = false,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  shortLabel: string;
+  destructive?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className={`flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-[16px] border border-border-subtle bg-tray/70 px-1 py-2 active:scale-[0.94] transition-transform cursor-pointer ${
+        destructive ? 'text-[#EF4444]' : 'text-ink'
+      }`}
+    >
+      {icon}
+      <span className="truncate max-w-full text-[10.5px] font-medium leading-tight">
+        {shortLabel}
+      </span>
+    </button>
   );
 }
 
@@ -266,7 +319,7 @@ function ActionRow({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-[46px] w-full items-center gap-3 rounded-[12px] px-3 text-[14.5px] font-medium active:bg-surface-hover transition-colors cursor-pointer ${
+      className={`flex min-h-[46px] w-full items-center gap-3 px-3.5 text-[14px] font-medium active:bg-surface-hover transition-colors cursor-pointer ${
         destructive ? 'text-[#EF4444]' : 'text-ink'
       }`}
     >

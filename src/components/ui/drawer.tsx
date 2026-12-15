@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { IconX } from '@tabler/icons-react';
 import { Drawer as DrawerPrimitive } from 'vaul';
 import { cn } from '@/lib/utils';
 
@@ -47,8 +48,16 @@ const DrawerContent = React.forwardRef<
 ));
 DrawerContent.displayName = 'DrawerContent';
 
-const DrawerHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex flex-col gap-1 px-5 pt-2 pb-3 text-left', className)} {...props} />
+const DrawerHeader = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('relative flex flex-col gap-1 px-5 pt-2 pb-3 pr-14 text-left', className)} {...props}>
+    {children}
+    <DrawerPrimitive.Close
+      aria-label="Fermer"
+      className="absolute right-4 top-1.5 flex size-8 items-center justify-center rounded-full bg-tray text-ink-secondary active:scale-90 transition-transform cursor-pointer"
+    >
+      <IconX size={16} stroke={2} />
+    </DrawerPrimitive.Close>
+  </div>
 );
 
 const DrawerFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

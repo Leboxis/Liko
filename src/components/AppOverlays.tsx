@@ -6,17 +6,21 @@ export function ApiErrorToast() {
   const apiError = useDriveStore((s) => s.apiError);
   const clearApiError = useDriveStore((s) => s.clearApiError);
 
+  const friendlyMessage = apiError?.message.includes("reading 'invoke'")
+    ? 'Backend Tauri inactif : utilise la fenêtre native « npm run tauri dev ».'
+    : apiError?.message;
+
   return (
     <AnimatePresence>
       {apiError && (
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          className="fixed inset-x-4 top-[62px] z-40 mx-auto flex max-w-[358px] items-center gap-2.5 rounded-[14px] border border-[#EF4444]/30 bg-surface px-3.5 py-2.5 shadow-[var(--shadow-popover)]"
+          exit={{ opacity: 0, y: 14 }}
+          className="fixed inset-x-4 bottom-[86px] z-40 mx-auto flex max-w-[358px] items-center gap-2.5 rounded-[16px] border border-[#EF4444]/30 bg-surface px-3.5 py-2.5 shadow-[var(--shadow-popover)]"
         >
           <IconAlertCircle size={18} className="shrink-0 text-[#EF4444]" />
-          <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-ink">{apiError.message}</p>
+          <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-ink">{friendlyMessage}</p>
           {apiError.retry && (
             <button
               type="button"
@@ -25,7 +29,7 @@ export function ApiErrorToast() {
                 clearApiError();
                 retry?.();
               }}
-              className="shrink-0 rounded-[8px] bg-tray px-2.5 py-1 text-[12px] font-medium text-ink cursor-pointer"
+              className="shrink-0 rounded-full bg-tray px-2.5 py-1 text-[12px] font-medium text-ink cursor-pointer"
             >
               Réessayer
             </button>

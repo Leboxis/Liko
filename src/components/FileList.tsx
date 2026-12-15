@@ -1,5 +1,15 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { IconCheck, IconDotsVertical, IconFolderOff, IconRefresh, IconStarFilled } from '@tabler/icons-react';
+import {
+  IconCheck,
+  IconClock,
+  IconDotsVertical,
+  IconFolderOff,
+  IconRefresh,
+  IconSearch,
+  IconStar,
+  IconStarFilled,
+  IconTrash,
+} from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { classifyPreview, formatBytes } from '@/lib/format';
@@ -18,6 +28,7 @@ interface FileListProps {
   selecting?: boolean;
   selectedIds?: Set<number>;
   emptyLabel?: string;
+  emptyKind?: 'drive' | 'favorites' | 'trash' | 'recents' | 'search';
   onOpen: (item: FileItem) => void;
   onOpenActions: (item: FileItem) => void;
   onToggleSelect?: (id: number) => void;
@@ -37,6 +48,7 @@ export const FileList = memo(function FileList({
   selecting = false,
   selectedIds,
   emptyLabel = 'Aucun élément ici',
+  emptyKind = 'drive',
   onOpen,
   onOpenActions,
   onToggleSelect,
@@ -73,10 +85,20 @@ export const FileList = memo(function FileList({
   }
 
   if (items.length === 0) {
+    const EmptyIcon =
+      emptyKind === 'favorites'
+        ? IconStar
+        : emptyKind === 'trash'
+          ? IconTrash
+          : emptyKind === 'recents'
+            ? IconClock
+            : emptyKind === 'search'
+              ? IconSearch
+              : IconFolderOff;
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-20 text-center">
-        <div className="flex size-14 items-center justify-center rounded-[18px] bg-tray border border-border-subtle text-ink-muted">
-          <IconFolderOff size={26} stroke={1.6} />
+      <div className="flex min-h-[56dvh] flex-1 flex-col items-center justify-center gap-3 px-6 pb-24 text-center">
+        <div className="flex size-14 items-center justify-center rounded-[18px] bg-tray border border-border-subtle text-ink-secondary">
+          <EmptyIcon size={26} stroke={1.65} />
         </div>
         <p className="text-[14px] font-medium text-ink-secondary">{emptyLabel}</p>
         {onRefresh && (

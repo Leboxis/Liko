@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { formatBytes } from '@/lib/format';
 import { useDriveStore } from '@/stores/driveStore';
 
@@ -54,7 +53,6 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
               </div>
             </div>
           </div>
-          <ThemeToggle />
         </div>
 
         <Separator className="my-3.5" />

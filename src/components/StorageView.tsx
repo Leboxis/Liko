@@ -69,7 +69,12 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
             Quota kDrive
           </span>
-          <Button size="icon-sm" variant="ghost" aria-label="Actualiser le stockage" onClick={() => void load()}>
+          <Button
+            size="icon-sm"
+            variant="secondary"
+            aria-label="Actualiser le stockage"
+            onClick={() => void load()}
+          >
             <IconRefresh size={16} />
           </Button>
         </div>
@@ -83,7 +88,25 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
           </span>
         </div>
 
-        <Progress value={pct} className="mt-3" />
+        {data && data.analyzed_bytes > 0 ? (
+          <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-tray border border-border-subtle">
+            {data.categories.map((cat) => {
+              const share = (cat.total_bytes / data.analyzed_bytes) * 100;
+              if (share <= 0) return null;
+              return (
+                <div
+                  key={cat.key}
+                  style={{
+                    width: `${Math.max(2, share)}%`,
+                    backgroundColor: cat.color || CATEGORY_COLORS[cat.key] || '#9A9BA3',
+                  }}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <Progress value={pct} className="mt-3" />
+        )}
       </section>
 
       {loading && !data ? (
@@ -92,8 +115,16 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
           <Skeleton className="h-24 w-full rounded-[16px]" />
         </div>
       ) : error ? (
-        <div className="rounded-[16px] border border-[#EF4444]/30 bg-surface p-4 text-[13px] text-[#EF4444]">
-          {error}
+        <div className="flex flex-col gap-3 rounded-[16px] border border-[#EF4444]/30 bg-surface p-4 text-[13px] text-[#EF4444]">
+          <span>
+            {error.includes("reading 'invoke'")
+              ? 'Backend Tauri inactif : ouvre Liko dans la fenêtre native.'
+              : error}
+          </span>
+          <Button size="sm" variant="secondary" className="self-start" onClick={() => void load()}>
+            <IconRefresh size={14} />
+            Réessayer
+          </Button>
         </div>
       ) : data ? (
         <>

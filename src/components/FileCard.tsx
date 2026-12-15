@@ -186,7 +186,7 @@ export const FileCard = memo(function FileCard({
       >
         {isDir ? (
           <IconFolderFilled
-            size={46}
+            size={54}
             style={{ color: item.color || 'var(--user-accent)' }}
           />
         ) : shouldAttemptThumb && !imgErr ? (
@@ -239,9 +239,9 @@ export const FileCard = memo(function FileCard({
               e.stopPropagation();
               onOpenActions(item);
             }}
-            className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-black/32 text-white/90 active:scale-[0.9] transition-transform cursor-pointer"
+            className="absolute right-0.5 top-0.5 flex size-7 items-center justify-center rounded-full text-ink-secondary/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] active:scale-[0.9] transition-transform cursor-pointer"
           >
-            <IconDotsVertical size={12} />
+            <IconDotsVertical size={13} />
           </button>
         )}
 
@@ -252,8 +252,8 @@ export const FileCard = memo(function FileCard({
         )}
 
         {showCategories && resolvedCats.length > 0 && (
-          <div className="pointer-events-none absolute bottom-1 left-1 right-12 flex flex-nowrap items-center gap-0.5 overflow-hidden">
-            {resolvedCats.map((cat) => (
+          <div className="pointer-events-none absolute bottom-1 left-1 max-w-[58%] flex flex-nowrap items-center gap-0.5 overflow-hidden">
+            {resolvedCats.slice(0, 1).map((cat) => (
               <span
                 key={cat.id}
                 className="px-1.5 py-[1px] rounded-full text-[8px] leading-[10px] font-medium truncate min-w-0 bg-black/65 text-white"

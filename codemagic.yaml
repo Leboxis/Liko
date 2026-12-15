@@ -1,0 +1,89 @@
+workflows:
+  liko-ios-unsigned:
+    name: Liko iOS Build (.ipa for SideStore / LiveContainer)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    environment:
+      node: 22
+      xcode: latest
+      vars:
+        GITHUB_REPO: Leboxis/Liko
+    scripts:
+      - name: Install Rust & iOS target
+        script: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup target add aarch64-apple-ios
+
+      - name: Install dependencies & build frontend
+        script: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Read app version
+        script: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "APP_VERSION=$VERSION" >> $CM_ENV
+          echo "Building Liko v$VERSION"
+
+      - name: Initialize Tauri iOS & build unsigned .ipa
+        script: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          npx tauri ios init --ci
+          npx tauri ios build --aarch64 --ci || true
+          XCODE_PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -n 1)
+          echo "Using Xcode project: $XCODE_PROJ"
+          xcodebuild \
+            -project "$XCODE_PROJ" \
+            -scheme "liko_iOS" \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            BUILD_DIR="$PWD/build-ios" \
+            build
+          APP_PATH=$(find "$PWD/build-ios" -name "*.app" | head -n 1)
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry "Liko-${APP_VERSION}.ipa" Payload
+          ls -lh "Liko-${APP_VERSION}.ipa"
+
+      - name: Publish GitHub Release & update SideStore source.json
+        script: |
+          if [ -z "${GITHUB_TOKEN:-}" ]; then
+            echo "GITHUB_TOKEN not set in Codemagic env vars — skipping GitHub Release & SideStore JSON auto-update."
+            exit 0
+          fi
+          IPA="Liko-${APP_VERSION}.ipa"
+          TAG="v${APP_VERSION}"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" "$IPA" \
+              --repo "$GITHUB_REPO" \
+              --title "Liko $TAG" \
+              --notes "Build iOS automatique Codemagic ($TAG) pour SideStore / LiveContainer."
+          else
+            gh release upload "$TAG" "$IPA" --repo "$GITHUB_REPO" --clobber
+          fi
+          node scripts/update-sidestore-source.mjs "$APP_VERSION" "$IPA"
+          git config user.name "codemagic-bot"
+          git config user.email "codemagic-bot@users.noreply.github.com"
+          git add sidestore/source.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(sidestore): update source.json for ${TAG} [skip ci]"
+            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPO}.git" HEAD:main
+          fi
+    artifacts:
+      - Liko-*.ipa
+      - sidestore/source.json
