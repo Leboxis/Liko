@@ -1,0 +1,317 @@
+import { memo, useEffect, useMemo, useState } from 'react';
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconCheck,
+  IconEdit,
+  IconFilter,
+  IconPlus,
+  IconTag,
+  IconTrash,
+} from '@tabler/icons-react';
+import { Button } from '@/components/ui/button';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Input } from '@/components/ui/input';
+import type { Category } from '@/lib/tauri';
+
+const CAT_COLORS = ['#FF007A', '#008AFD', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#06B6D4'];
+const ORDER_STORAGE_KEY = 'liko-category-order';
+
+function loadSavedOrder(): number[] {
+  try {
+    const raw = localStorage.getItem(ORDER_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is number => typeof x === 'number') : [];
+  } catch {
+    return [];
+  }
+}
+
+interface CategoryViewProps {
+  categories: Category[];
+  onOpenCategory: (id: number) => void;
+  onOpenCrossCategories: (ids: number[]) => void;
+  onCreateCategory: (name: string, color: string) => Promise<void>;
+  onUpdateCategory: (id: number, name: string, color: string) => Promise<void>;
+  onDeleteCategory: (id: number) => Promise<void>;
+}
+
+export const CategoryView = memo(function CategoryView({
+  categories,
+  onOpenCategory,
+  onOpenCrossCategories,
+  onCreateCategory,
+  onUpdateCategory,
+  onDeleteCategory,
+}: CategoryViewProps) {
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [orderIds, setOrderIds] = useState<number[]>(() => loadSavedOrder());
+  const [reordering, setReordering] = useState(false);
+
+  const [drawerMode, setDrawerMode] = useState<
+    { kind: 'create' } | { kind: 'edit'; cat: Category } | null
+  >(null);
+  const [name, setName] = useState('');
+  const [color, setColor] = useState(CAT_COLORS[0]);
+  const [saving, setSaving] = useState(false);
+
+  const orderedCategories = useMemo(() => {
+    if (orderIds.length === 0) return categories;
+    const rank = new Map(orderIds.map((id, idx) => [id, idx]));
+    return [...categories].sort((a, b) => {
+      const ra = rank.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+      const rb = rank.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+      return ra - rb;
+    });
+  }, [categories, orderIds]);
+
+  useEffect(() => {
+    try {
+      if (orderIds.length > 0) {
+        localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(orderIds));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [orderIds]);
+
+  const moveCategory = (catId: number, delta: -1 | 1) => {
+    const ids = orderedCategories.map((c) => c.id);
+    const idx = ids.indexOf(catId);
+    const target = idx + delta;
+    if (idx < 0 || target < 0 || target >= ids.length) return;
+    const next = [...ids];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    setOrderIds(next);
+  };
+
+  const toggleCross = (id: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  const openCreate = () => {
+    setName('');
+    setColor(CAT_COLORS[0]);
+    setDrawerMode({ kind: 'create' });
+  };
+
+  const openEdit = (cat: Category) => {
+    setName(cat.name);
+    setColor(cat.color || CAT_COLORS[0]);
+    setDrawerMode({ kind: 'edit', cat });
+  };
+
+  const handleSubmit = async () => {
+    const trimmed = name.trim();
+    if (!trimmed || !drawerMode) return;
+    setSaving(true);
+    try {
+      if (drawerMode.kind === 'create') {
+        await onCreateCategory(trimmed, color);
+      } else {
+        await onUpdateCategory(drawerMode.cat.id, trimmed, color);
+      }
+      setDrawerMode(null);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 px-3 pt-3 pb-28">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted tabular-data">
+          {categories.length} catégorie{categories.length > 1 ? 's' : ''}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {categories.length > 1 && (
+            <Button
+              size="sm"
+              variant={reordering ? 'accent' : 'secondary'}
+              onClick={() => setReordering((r) => !r)}
+            >
+              {reordering ? 'Terminé' : 'Réorganiser'}
+            </Button>
+          )}
+          <Button size="sm" variant="secondary" onClick={openCreate}>
+            <IconPlus size={15} />
+            Nouvelle
+          </Button>
+        </div>
+      </div>
+
+      {selectedIds.length >= 2 && (
+        <div className="flex items-center justify-between gap-2 rounded-[16px] border border-[var(--user-accent)]/30 bg-[var(--user-accent)]/10 px-3.5 py-2.5">
+          <span className="text-[13px] font-medium text-ink tabular-data">
+            {selectedIds.length} catégories sélectionnées
+          </span>
+          <Button
+            size="sm"
+            variant="accent"
+            onClick={() => onOpenCrossCategories(selectedIds)}
+          >
+            <IconFilter size={14} />
+            Croiser
+          </Button>
+        </div>
+      )}
+
+      {orderedCategories.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-2 py-16 text-center text-ink-secondary">
+          <IconTag size={28} stroke={1.5} className="text-ink-muted" />
+          <p className="text-[14px]">Aucune catégorie disponible.</p>
+        </div>
+      ) : (
+        <div data-testid="category-grid" className="grid grid-cols-2 gap-2.5">
+          {orderedCategories.map((cat, idx) => {
+            const isSelected = selectedIds.includes(cat.id);
+            const catColor = cat.color || 'var(--accent-blue)';
+            return (
+              <div
+                key={cat.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => !reordering && onOpenCategory(cat.id)}
+                onKeyDown={(e) => {
+                  if (!reordering && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    onOpenCategory(cat.id);
+                  }
+                }}
+                className="relative flex min-h-[104px] flex-col justify-between rounded-[16px] border border-border-subtle bg-surface p-3 shadow-[var(--shadow-card)] transition-transform duration-[90ms] active:scale-[0.97] cursor-pointer overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span
+                    className="flex size-8 items-center justify-center rounded-[10px]"
+                    style={{ backgroundColor: `${catColor}22`, color: catColor }}
+                  >
+                    <IconTag size={16} stroke={1.9} />
+                  </span>
+
+                  {reordering ? (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Déplacer ${cat.name} avant`}
+                        disabled={idx === 0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          moveCategory(cat.id, -1);
+                        }}
+                        className="flex size-7 items-center justify-center rounded-full bg-tray text-ink disabled:opacity-30 cursor-pointer"
+                      >
+                        <IconArrowLeft size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Déplacer ${cat.name} après`}
+                        disabled={idx === orderedCategories.length - 1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          moveCategory(cat.id, 1);
+                        }}
+                        className="flex size-7 items-center justify-center rounded-full bg-tray text-ink disabled:opacity-30 cursor-pointer"
+                      >
+                        <IconArrowRight size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Sélectionner ${cat.name} pour croisement`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleCross(cat.id);
+                        }}
+                        className={`flex size-6 items-center justify-center rounded-[7px] border transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'border-transparent bg-[var(--user-accent)] text-white'
+                            : 'border-border-default bg-tray'
+                        }`}
+                      >
+                        {isSelected && <IconCheck size={13} stroke={2.4} />}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Modifier ${cat.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEdit(cat);
+                        }}
+                        className="flex size-6 items-center justify-center rounded-full text-ink-muted active:text-ink cursor-pointer"
+                      >
+                        <IconEdit size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Supprimer ${cat.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void onDeleteCategory(cat.id);
+                        }}
+                        className="flex size-6 items-center justify-center rounded-full text-ink-muted active:text-[#EF4444] cursor-pointer"
+                      >
+                        <IconTrash size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-3 flex flex-col gap-0.5 min-w-0">
+                  <span className="truncate text-[14px] font-semibold tracking-[-0.015em] text-ink">
+                    {cat.name}
+                  </span>
+                  {typeof cat.user_uses === 'number' && (
+                    <span className="text-[11px] text-ink-secondary tabular-data">
+                      {cat.user_uses} élément{cat.user_uses > 1 ? 's' : ''}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Drawer open={drawerMode !== null} onOpenChange={(v) => !v && setDrawerMode(null)}>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>
+              {drawerMode?.kind === 'edit' ? 'Modifier la catégorie' : 'Nouvelle catégorie'}
+            </DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col gap-4 px-5 pb-6">
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nom de la catégorie"
+              enterKeyHint="done"
+              onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
+            />
+            <div className="flex items-center gap-2.5">
+              {CAT_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-label={`Couleur ${c}`}
+                  onClick={() => setColor(c)}
+                  className={`size-8 rounded-full cursor-pointer transition-transform ${
+                    color === c ? 'scale-110 ring-2 ring-ink ring-offset-2 ring-offset-surface' : ''
+                  }`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+            <Button variant="accent" disabled={saving || !name.trim()} onClick={() => void handleSubmit()}>
+              {drawerMode?.kind === 'edit' ? 'Enregistrer' : 'Créer la catégorie'}
+            </Button>
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </div>
+  );
+});

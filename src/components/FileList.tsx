@@ -1,0 +1,201 @@
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { IconCheck, IconDotsVertical, IconFolderOff, IconRefresh, IconStarFilled } from '@tabler/icons-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { classifyPreview, formatBytes } from '@/lib/format';
+import { thumbUrl, type Category, type FileItem } from '@/lib/tauri';
+import { FileTypeIcon } from './FileCard';
+
+interface FileListProps {
+  items: FileItem[];
+  categories: Category[];
+  loading: boolean;
+  loadingMore: boolean;
+  hasMore: boolean;
+  inTrash?: boolean;
+  showSize?: boolean;
+  showCategories?: boolean;
+  selecting?: boolean;
+  selectedIds?: Set<number>;
+  emptyLabel?: string;
+  onOpen: (item: FileItem) => void;
+  onOpenActions: (item: FileItem) => void;
+  onToggleSelect?: (id: number) => void;
+  onEndReached?: () => void;
+  onRefresh?: () => void;
+}
+
+export const FileList = memo(function FileList({
+  items,
+  categories,
+  loading,
+  loadingMore,
+  hasMore,
+  inTrash = false,
+  showSize = true,
+  showCategories = true,
+  selecting = false,
+  selectedIds,
+  emptyLabel = 'Aucun élément ici',
+  onOpen,
+  onOpenActions,
+  onToggleSelect,
+  onEndReached,
+  onRefresh,
+}: FileListProps) {
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const categoryMap = useMemo(
+    () => new Map(categories.map((c) => [c.id, c])),
+    [categories],
+  );
+
+  useEffect(() => {
+    if (!hasMore || !onEndReached || !sentinelRef.current) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) onEndReached();
+      },
+      { rootMargin: '240px' },
+    );
+    obs.observe(sentinelRef.current);
+    return () => obs.disconnect();
+  }, [hasMore, onEndReached, items.length]);
+
+  if (loading && items.length === 0) {
+    return (
+      <div className="flex flex-col gap-2 px-3 pt-3 pb-28">
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <Skeleton key={idx} className="h-[60px] w-full rounded-[14px]" />
+        ))}
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-20 text-center">
+        <div className="flex size-14 items-center justify-center rounded-[18px] bg-tray border border-border-subtle text-ink-muted">
+          <IconFolderOff size={26} stroke={1.6} />
+        </div>
+        <p className="text-[14px] font-medium text-ink-secondary">{emptyLabel}</p>
+        {onRefresh && (
+          <Button variant="secondary" size="sm" onClick={onRefresh}>
+            <IconRefresh size={15} />
+            Actualiser
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5 px-3 pt-3 pb-28">
+      {items.map((item) => {
+        const isDir = item.type === 'dir';
+        const kind = classifyPreview(item.name, item.mime_type);
+        const hasThumb = !isDir && (item.has_thumbnail || kind === 'image' || kind === 'video');
+        const itemCats = showCategories
+          ? (item.categories ?? [])
+              .map((ref) => (ref.category_id != null ? categoryMap.get(ref.category_id) : undefined))
+              .filter((c): c is Category => Boolean(c))
+              .slice(0, 2)
+          : [];
+
+        const isSelected = Boolean(selectedIds?.has(item.id));
+        return (
+          <div
+            key={item.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              if (selecting && onToggleSelect) onToggleSelect(item.id);
+              else onOpen(item);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (selecting && onToggleSelect) onToggleSelect(item.id);
+                else onOpen(item);
+              }
+            }}
+            className={`liko-list-row flex min-h-[60px] min-w-0 items-center gap-3 rounded-[14px] border bg-surface px-2.5 py-2 active:scale-[0.985] transition-transform cursor-pointer ${
+              isSelected ? 'border-[var(--user-accent)] bg-surface-active' : 'border-border-subtle'
+            }`}
+          >
+            <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-tray">
+              {hasThumb ? (
+                <img
+                  src={thumbUrl(item.id, kind === 'image', inTrash)}
+                  alt={item.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="size-full object-cover"
+                />
+              ) : (
+                <FileTypeIcon item={item} size={22} />
+              )}
+            </div>
+
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-[14px] font-medium text-ink">{item.name}</span>
+                {item.is_favorite && (
+                  <IconStarFilled size={12} className="shrink-0 text-[#FBBF24]" />
+                )}
+              </div>
+              <div className="flex items-center gap-2 min-w-0">
+                {showSize && !isDir && (
+                  <span className="text-[12px] text-ink-secondary tabular-data">
+                    {formatBytes(item.size)}
+                  </span>
+                )}
+                {itemCats.map((c) => (
+                  <span
+                    key={c.id}
+                    className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium bg-tray text-ink-secondary truncate max-w-[90px]"
+                  >
+                    <span
+                      className="size-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: c.color || 'var(--accent-blue)' }}
+                    />
+                    <span className="truncate">{c.name}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {selecting ? (
+              <span
+                className={`flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  isSelected
+                    ? 'border-transparent bg-[var(--user-accent)] text-white'
+                    : 'border-border-default bg-tray text-transparent'
+                }`}
+              >
+                <IconCheck size={14} stroke={2.5} />
+              </span>
+            ) : (
+              <button
+                type="button"
+                aria-label={`Actions pour ${item.name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenActions(item);
+                }}
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-secondary active:bg-surface-hover cursor-pointer"
+              >
+                <IconDotsVertical size={18} />
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {hasMore && (
+        <div ref={sentinelRef} className="flex justify-center py-4">
+          {loadingMore && <Skeleton className="h-8 w-28 rounded-full" />}
+        </div>
+      )}
+    </div>
+  );
+});

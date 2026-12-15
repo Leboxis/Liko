@@ -1,0 +1,80 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { FileGrid } from '@/components/FileGrid';
+import { FileList } from '@/components/FileList';
+import { MobileActionSheet } from '@/components/MobileActionSheet';
+import type { FileItem } from '@/lib/tauri';
+
+const LONG_FILE: FileItem = {
+  id: 42,
+  name: 'super_long_unbreakable_filename_for_iphone_390px_width_verification_2026.mp4',
+  type: 'file',
+  size: 12_500_000,
+  has_thumbnail: false,
+  is_favorite: true,
+  categories: [],
+};
+
+describe('FileGrid, FileList & MobileActionSheet', () => {
+  it('truncates long filenames in grid and list and triggers actions', () => {
+    const onOpen = vi.fn();
+    const onActions = vi.fn();
+    const { rerender } = render(
+      <FileGrid
+        items={[LONG_FILE]}
+        categories={[]}
+        loading={false}
+        loadingMore={false}
+        hasMore={false}
+        onOpen={onOpen}
+        onOpenActions={onActions}
+      />,
+    );
+
+    const nameEl = screen.getByText(LONG_FILE.name);
+    expect(nameEl).toHaveClass('truncate');
+    expect(screen.getByTestId('file-grid-cols')).toHaveClass('grid-cols-3');
+    expect(screen.getByTestId('file-card-size')).toHaveClass('text-center');
+
+    fireEvent.click(screen.getByRole('button', { name: `Actions pour ${LONG_FILE.name}` }));
+    expect(onActions).toHaveBeenCalledWith(LONG_FILE);
+
+    rerender(
+      <FileList
+        items={[LONG_FILE]}
+        categories={[]}
+        loading={false}
+        loadingMore={false}
+        hasMore={false}
+        onOpen={onOpen}
+        onOpenActions={onActions}
+      />,
+    );
+    expect(screen.getByText(LONG_FILE.name)).toHaveClass('truncate');
+  });
+
+  it('renders MobileActionSheet actions for an item', () => {
+    const noop = vi.fn();
+    render(
+      <MobileActionSheet
+        item={LONG_FILE}
+        categories={[]}
+        onClose={noop}
+        onOpen={noop}
+        onToggleFavorite={noop}
+        onToggleCategory={noop}
+        onRename={noop}
+        onFolderColor={noop}
+        onMove={noop}
+        onCopy={noop}
+        onDuplicate={noop}
+        onDownload={noop}
+        onTrash={noop}
+      />,
+    );
+    expect(screen.getByText('Aperçu QuickLook')).toBeInTheDocument();
+    expect(screen.getByText('Retirer des favoris')).toBeInTheDocument();
+    expect(screen.getByText('Renommer')).toBeInTheDocument();
+    expect(screen.getByText('Mettre à la corbeille')).toBeInTheDocument();
+  });
+});

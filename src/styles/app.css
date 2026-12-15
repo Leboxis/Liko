@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Mobile-native baseline (Emil Kowalski / iOS 26 WebView) */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#root {
+  height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+}
+
+/* Prevent iOS Safari auto-zoom on form focus */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+/* Eliminate 300ms tap delay and accidental long-press text selection on controls */
+button,
+a,
+[role="button"],
+.tappable {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.tab,
+.chip,
+.drag-handle {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Safe area helpers */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide native scrollbars globally for native iOS feel (including Windows WebView2) */
+*,
+*::before,
+*::after {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Scrollable inner containers: preserve native bounce, block scroll chaining, dedicated GPU layer */
+.scroll-contain {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transform: translateZ(0);
+}
+
+/* 120Hz scroll optimization: skip offscreen layout & paint work */
+.liko-card {
+  content-visibility: auto;
+  contain: layout paint style;
+  contain-intrinsic-size: 112px 132px;
+}
+
+.liko-list-row {
+  content-visibility: auto;
+  contain: layout paint style;
+  contain-intrinsic-size: auto 60px;
+}
+
+/* Exact PC View Transition for Light <-> Dark circular reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* iOS 26 Liquid Glass dock & header surfaces */
+.liko-glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+
+.liko-dock-glass {
+  background: var(--bg-dock);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: var(--shadow-dock);
+}
+
+/* 60Hz eco mode: reduce GPU backdrop-filter cost for steady 60fps & battery life */
+[data-fps="60"] .liko-glass {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+[data-fps="60"] .liko-dock-glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Gate hover effects strictly to fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .hover-surface:hover {
+    background-color: var(--bg-surface-hover);
+  }
+}
