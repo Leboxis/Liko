@@ -44,7 +44,7 @@ workflows:
           PBXPROJ=$(find src-tauri/gen/apple -name "project.pbxproj" | head -n 1)
           echo "Patching unsigned build settings in $PBXPROJ"
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; CODE_SIGNING_ALLOWED = NO; CODE_SIGNING_REQUIRED = NO; CODE_SIGN_IDENTITY = "";/g' "$PBXPROJ"
-          npx tauri ios build --aarch64 --ci || true
+          npx tauri ios build --target aarch64 --ci || true
           APP_PATH=$(find src-tauri/gen/apple/build "$HOME/Library/Developer/Xcode/DerivedData" -name "Liko.app" -type d 2>/dev/null | head -n 1 || true)
           if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
             echo "ERROR: Liko.app was not produced!"
