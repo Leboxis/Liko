@@ -16,7 +16,16 @@
       "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
       "tintColor": "#FF007A",
       "category": "utilities",
-      "versions": [],
+      "versions": [
+        {
+          "version": "0.1.7",
+          "date": "2026-12-15T23:36:56.374Z",
+          "localizedDescription": "Liko v0.1.7 — Mise à jour automatique.",
+          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.7/Liko-0.1.7.ipa",
+          "size": 5057863,
+          "minOSVersion": "18.0"
+        }
+      ],
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
