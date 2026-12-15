@@ -103,17 +103,26 @@ jobs:
           echo "Building Liko v$VERSION"
 
           npx tauri ios init --ci
-          PBXPROJ=$(find src-tauri/gen/apple -name "project.pbxproj" | head -n 1)
-          echo "Patching unsigned build settings in $PBXPROJ"
-          sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; CODE_SIGNING_ALLOWED = NO; CODE_SIGNING_REQUIRED = NO; CODE_SIGN_IDENTITY = "";/g' "$PBXPROJ"
+          xcodebuild \
+            -project src-tauri/gen/apple/liko.xcodeproj \
+            -scheme liko_iOS \
+            -configuration release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath src-tauri/gen/apple/build/DerivedData \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            build
 
-          npx tauri ios build --target aarch64 --ci || true
-          APP_PATH=$(find src-tauri/gen/apple/build "$HOME/Library/Developer/Xcode/DerivedData" -name "Liko.app" -type d 2>/dev/null | head -n 1 || true)
+          APP_PATH=$(find src-tauri/gen/apple/build/DerivedData/Build/Products -maxdepth 2 -name "*.app" -type d | head -n 1 || true)
           if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
-            echo "ERROR: Liko.app was not produced!"
+            echo "ERROR: .app bundle was not produced!"
             exit 1
           fi
-          echo "Found Liko.app at $APP_PATH"
+          echo "Found app bundle at $APP_PATH"
           rm -rf Payload "Liko-${VERSION}.ipa"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
