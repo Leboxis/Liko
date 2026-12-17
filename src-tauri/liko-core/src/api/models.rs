@@ -142,6 +142,10 @@ pub struct CancelResource {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UploadSession {
     #[serde(default)]
+    pub file_name: Option<String>,
+    #[serde(default)]
+    pub directory_id: Option<u64>,
+    #[serde(default)]
     pub token: Option<String>,
     #[serde(default)]
     pub session_token: Option<String>,

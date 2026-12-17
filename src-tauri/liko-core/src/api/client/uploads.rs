@@ -300,6 +300,43 @@ impl KDriveClient {
         Ok(session)
     }
 
+    /// Opens several upload sessions in a single request (documented batch
+    /// endpoint). Any failure is returned so the caller can fall back to
+    /// per-file session starts.
+    pub async fn start_upload_sessions_batch(
+        &self,
+        items: &[(u64, String, u64, u32, i64)],
+    ) -> Result<Vec<UploadSession>, AppError> {
+        if items.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut body = serde_json::Map::new();
+        for (index, (parent_id, file_name, total_size, total_chunks, last_modified_at)) in
+            items.iter().enumerate()
+        {
+            body.insert(
+                index.to_string(),
+                json!({
+                    "directory_id": parent_id,
+                    "file_name": file_name,
+                    "total_size": total_size,
+                    "total_chunks": total_chunks,
+                    "last_modified_at": last_modified_at,
+                }),
+            );
+        }
+        let resp = self
+            .authed(
+                Method::POST,
+                &format!("/3/drive/{DRIVE_ID}/upload/session/batch/start"),
+            )?
+            .json(&Value::Object(body))
+            .send()
+            .await?;
+        let (sessions, _, _) = self.parse_envelope(resp).await?;
+        Ok(sessions)
+    }
+
     pub async fn upload_session_chunk(
         &self,
         upload_origin: Option<&str>,

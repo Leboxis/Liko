@@ -1,4 +1,5 @@
 use crate::api::client::KDriveClient;
+use crate::api::models::UploadSession;
 use crate::error::AppError;
 use crate::DRIVE_ID;
 use bytes::Bytes;
@@ -6,7 +7,7 @@ use futures_util::StreamExt;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::Semaphore;
@@ -20,8 +21,18 @@ const OPTIMAL_CHUNK_COUNT: u64 = 200;
 const MAX_TOTAL_CHUNKS: u64 = 10_000;
 const CHUNK_MAX_ATTEMPTS: u32 = 3;
 const MAX_CONCURRENT_FILES: usize = 3;
-const MAX_CONCURRENT_CHUNKS: usize = 4;
+const MIN_CONCURRENT_CHUNKS: usize = 2;
+const MAX_CONCURRENT_CHUNKS: usize = 8;
+const INITIAL_CONCURRENT_CHUNKS: usize = 4;
+const CHUNKS_PER_STEP_UP: u32 = 12;
 const PROGRESS_EMIT_INTERVAL_MS: u64 = 60;
+const DIRECT_UPLOAD_ATTEMPTS: u32 = 2;
+const MAX_BATCH_SESSION_STARTS: usize = 20;
+const DOWNLOAD_MAX_ATTEMPTS: u32 = 4;
+const PARALLEL_DOWNLOAD_THRESHOLD: u64 = 32 * 1024 * 1024;
+const PARALLEL_DOWNLOAD_PARTS: u64 = 4;
+const MIN_PART_SIZE: u64 = 8 * 1024 * 1024;
+const COPY_BUFFER: usize = 1024 * 1024;
 
 /// Picks a chunk size inside the bounds the API accepts (1 MiB to 50 MiB) while
 /// targeting ~200 chunks per file and never exceeding `chunk_number`'s documented
@@ -212,6 +223,35 @@ pub fn sanitize_filename(name: &str) -> String {
     }
 }
 
+async fn reserve_download_path(dest_dir: &Path, out_name: &str) -> Result<PathBuf, AppError> {
+    let stem = Path::new(out_name)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("file");
+    let ext = Path::new(out_name).extension().and_then(|s| s.to_str());
+    for n in 0..1000u32 {
+        let candidate = if n == 0 {
+            dest_dir.join(out_name)
+        } else {
+            match ext {
+                Some(e) => dest_dir.join(format!("{stem} ({n}).{e}")),
+                None => dest_dir.join(format!("{stem} ({n})")),
+            }
+        };
+        match tokio::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+            .await
+        {
+            Ok(_) => return Ok(candidate),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(AppError::from(e)),
+        }
+    }
+    Ok(dest_dir.join(out_name))
+}
+
 pub struct TransferManager {
     client: Arc<KDriveClient>,
     active: Arc<Mutex<HashMap<String, CancellationToken>>>,
@@ -372,6 +412,49 @@ impl TransferManager {
         let file_sem = Arc::new(Semaphore::new(MAX_CONCURRENT_FILES));
         let mut file_tasks = tokio::task::JoinSet::new();
 
+        let planned_sessions: Vec<(u64, String, u64, u32, i64)> = planned_files
+            .iter()
+            .filter(|(_, _, _, size)| should_use_session_upload(*size))
+            .take(MAX_BATCH_SESSION_STARTS)
+            .map(|(abs_path, parent_id, name, size)| {
+                (
+                    *parent_id,
+                    name.clone(),
+                    *size,
+                    (*size)
+                        .div_ceil(upload_chunk_size(*size) as u64)
+                        .max(1) as u32,
+                    file_last_modified_secs(abs_path),
+                )
+            })
+            .collect();
+        let mut prestarted: HashMap<(u64, String), (UploadSession, u64)> = HashMap::new();
+        if planned_sessions.len() > 1 {
+            let mut announced: Vec<(u64, String, u64, u32, i64)> = Vec::new();
+            for (parent_id, name, size, chunks, mtime) in &planned_sessions {
+                announced.push((*parent_id, name.clone(), *size, *chunks, *mtime));
+            }
+            if let Ok(sessions) = self.client.start_upload_sessions_batch(&announced).await {
+                let sizes: HashMap<(u64, String), u64> = planned_sessions
+                    .iter()
+                    .map(|(parent, name, size, _, _)| ((*parent, name.clone()), *size))
+                    .collect();
+                for session in sessions {
+                    if session.result == Some(false) || session.resolved_token().is_none() {
+                        continue;
+                    }
+                    let key = match (session.directory_id, session.file_name.clone()) {
+                        (Some(parent), Some(name)) => (parent, name),
+                        _ => continue,
+                    };
+                    if let Some(size) = sizes.get(&key).copied() {
+                        prestarted.insert(key, (session, size));
+                    }
+                }
+            }
+        }
+        let prestarted = Arc::new(Mutex::new(prestarted));
+
         for (idx, (abs_path, parent_id, name, size)) in planned_files.into_iter().enumerate() {
             let client = self.client.clone();
             let active_map = self.active.clone();
@@ -380,6 +463,7 @@ impl TransferManager {
             let emit = emit.clone();
             let per_file_emitted = per_file_emitted.clone();
             let file_sem = file_sem.clone();
+            let prestarted = prestarted.clone();
             let file_tx_id = if file_count > 1 {
                 format!("{transfer_id}#{idx}")
             } else {
@@ -427,58 +511,80 @@ impl TransferManager {
                         let last_sent = Arc::new(AtomicU64::new(0));
                         let start_instant = std::time::Instant::now();
                         let last_emit_ms = Arc::new(AtomicU64::new(0));
-                        let direct_res = tokio::select! {
-                            _ = file_cancel.cancelled() => return Err(AppError::Cancelled),
-                            r = client.upload_direct_stream(
-                                parent_id,
-                                &name,
-                                &conflict,
-                                last_modified_at,
-                                &abs_path,
-                                size,
-                                move |sent| {
-                                    let prev = last_sent.swap(sent, Ordering::Relaxed);
-                                    let delta = sent.saturating_sub(prev);
-                                    let cur = loaded_ref.fetch_add(delta, Ordering::Relaxed) + delta;
-                                    let elapsed_ms = start_instant.elapsed().as_millis() as u64;
-                                    let prev_emit = last_emit_ms.load(Ordering::Relaxed);
-                                    if elapsed_ms.saturating_sub(prev_emit) >= PROGRESS_EMIT_INTERVAL_MS
-                                        && last_emit_ms
-                                            .compare_exchange(
-                                                prev_emit,
-                                                elapsed_ms,
-                                                Ordering::Relaxed,
-                                                Ordering::Relaxed,
-                                            )
-                                            .is_ok()
-                                    {
-                                        (progress_emit.as_ref())(TransferEvent::Progress {
-                                            id: progress_id.clone(),
-                                            name: progress_name.clone(),
-                                            kind: "upload".into(),
-                                            loaded: cur.min(size.saturating_sub(1)),
-                                            total: size,
-                                        });
-                                    }
-                                },
-                            ) => r,
-                        };
-                        match direct_res {
-                            Ok(_) => {
-                                (emit.as_ref())(TransferEvent::Progress {
-                                    id: file_tx_id.clone(),
-                                    name: name.clone(),
+                        let on_sent = Arc::new(move |sent: u64| {
+                            let prev = last_sent.swap(sent, Ordering::Relaxed);
+                            let delta = sent.saturating_sub(prev);
+                            let cur = loaded_ref.fetch_add(delta, Ordering::Relaxed) + delta;
+                            let elapsed_ms = start_instant.elapsed().as_millis() as u64;
+                            let prev_emit = last_emit_ms.load(Ordering::Relaxed);
+                            if elapsed_ms.saturating_sub(prev_emit) >= PROGRESS_EMIT_INTERVAL_MS
+                                && last_emit_ms
+                                    .compare_exchange(
+                                        prev_emit,
+                                        elapsed_ms,
+                                        Ordering::Relaxed,
+                                        Ordering::Relaxed,
+                                    )
+                                    .is_ok()
+                            {
+                                (progress_emit.as_ref())(TransferEvent::Progress {
+                                    id: progress_id.clone(),
+                                    name: progress_name.clone(),
                                     kind: "upload".into(),
-                                    loaded: size,
+                                    loaded: cur.min(size.saturating_sub(1)),
                                     total: size,
                                 });
-                                return Ok(());
                             }
-                            Err(AppError::Api { status: 413, .. }) => {
-                                file_loaded.store(0, Ordering::Relaxed);
-                                use_session = true;
+                        });
+                        let mut direct_err: Option<AppError> = None;
+                        for attempt in 1..=DIRECT_UPLOAD_ATTEMPTS {
+                            let progress_hook = on_sent.clone();
+                            let direct_res = tokio::select! {
+                                _ = file_cancel.cancelled() => return Err(AppError::Cancelled),
+                                r = client.upload_direct_stream(
+                                    parent_id,
+                                    &name,
+                                    &conflict,
+                                    last_modified_at,
+                                    &abs_path,
+                                    size,
+                                    move |sent| (*progress_hook)(sent),
+                                ) => r,
+                            };
+                            match direct_res {
+                                Ok(_) => {
+                                    (emit.as_ref())(TransferEvent::Progress {
+                                        id: file_tx_id.clone(),
+                                        name: name.clone(),
+                                        kind: "upload".into(),
+                                        loaded: size,
+                                        total: size,
+                                    });
+                                    return Ok(());
+                                }
+                                Err(AppError::Api { status: 413, .. }) => {
+                                    file_loaded.store(0, Ordering::Relaxed);
+                                    use_session = true;
+                                    break;
+                                }
+                                Err(e)
+                                    if attempt < DIRECT_UPLOAD_ATTEMPTS
+                                        && is_transient_upload_err(&e) =>
+                                {
+                                    file_loaded.store(0, Ordering::Relaxed);
+                                    direct_err = Some(e);
+                                    tokio::time::sleep(std::time::Duration::from_millis(
+                                        600 * u64::from(attempt),
+                                    ))
+                                    .await;
+                                }
+                                Err(e) => return Err(e),
                             }
-                            Err(e) => return Err(e),
+                        }
+                        if !use_session {
+                            return Err(direct_err.unwrap_or_else(|| {
+                                AppError::Network("envoi direct interrompu".into())
+                            }));
                         }
                     }
 
@@ -487,10 +593,36 @@ impl TransferManager {
                         let actual_size = file.metadata().await.map(|m| m.len()).unwrap_or(size);
                         let chunk_size = upload_chunk_size(actual_size);
                         let total_chunks = actual_size.div_ceil(chunk_size as u64).max(1) as u32;
-                        let session = tokio::select! {
-                            biased;
-                            _ = file_cancel.cancelled() => return Err(AppError::Cancelled),
-                            r = client.start_upload_session(parent_id, &name, actual_size, total_chunks, &conflict, last_modified_at) => r?,
+                        let planned = prestarted
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .remove(&(parent_id, name.clone()));
+                        let session = match planned {
+                            Some((session, announced)) if announced == actual_size => session,
+                            other => {
+                                if let Some((stale, _)) = other {
+                                    if let Some(stale_token) = stale.resolved_token() {
+                                        let _ = client
+                                            .cancel_upload_session(
+                                                stale.upload_origin().as_deref(),
+                                                &stale_token,
+                                            )
+                                            .await;
+                                    }
+                                }
+                                tokio::select! {
+                                    biased;
+                                    _ = file_cancel.cancelled() => return Err(AppError::Cancelled),
+                                    r = client.start_upload_session(
+                                        parent_id,
+                                        &name,
+                                        actual_size,
+                                        total_chunks,
+                                        &conflict,
+                                        last_modified_at,
+                                    ) => r?,
+                                }
+                            }
                         };
                         if session.result == Some(false) {
                             return Err(AppError::Api {
@@ -506,7 +638,10 @@ impl TransferManager {
                         })?;
                         let upload_origin = session.upload_origin();
 
-                        let chunk_sem = Arc::new(Semaphore::new(MAX_CONCURRENT_CHUNKS));
+                        let chunk_sem = Arc::new(Semaphore::new(INITIAL_CONCURRENT_CHUNKS));
+                        let chunk_permits =
+                            Arc::new(AtomicU32::new(INITIAL_CONCURRENT_CHUNKS as u32));
+                        let chunk_streak = Arc::new(AtomicU32::new(0));
                         let mut chunk_tasks = tokio::task::JoinSet::new();
                         let session_cancel = file_cancel.child_token();
                         let mut chunk_num = 1u32;
@@ -562,6 +697,9 @@ impl TransferManager {
 
                                 let client = client.clone();
                                 let cancel = session_cancel.clone();
+                                let chunk_sem_task = Arc::clone(&chunk_sem);
+                                let chunk_permits_task = Arc::clone(&chunk_permits);
+                                let chunk_streak_task = Arc::clone(&chunk_streak);
                                 let emit = emit.clone();
                                 let loaded = file_loaded.clone();
                                 let upload_origin = upload_origin.clone();
@@ -580,6 +718,26 @@ impl TransferManager {
                                         };
                                         match res {
                                             Ok(()) => {
+                                                let streak = chunk_streak_task
+                                                    .fetch_add(1, Ordering::Relaxed)
+                                                    + 1;
+                                                if streak % CHUNKS_PER_STEP_UP == 0 {
+                                                    let current = chunk_permits_task
+                                                        .load(Ordering::Relaxed)
+                                                        as usize;
+                                                    if current < MAX_CONCURRENT_CHUNKS
+                                                        && chunk_permits_task
+                                                            .compare_exchange(
+                                                                current as u32,
+                                                                current as u32 + 1,
+                                                                Ordering::AcqRel,
+                                                                Ordering::Relaxed,
+                                                            )
+                                                            .is_ok()
+                                                    {
+                                                        chunk_sem_task.add_permits(1);
+                                                    }
+                                                }
                                                 let cur = loaded.fetch_add(filled as u64, Ordering::Relaxed) + filled as u64;
                                                 (emit.as_ref())(TransferEvent::Progress {
                                                     id: progress_id,
@@ -591,6 +749,26 @@ impl TransferManager {
                                                 return Ok(());
                                             }
                                             Err(e) if attempt < CHUNK_MAX_ATTEMPTS && is_transient_upload_err(&e) => {
+                                                chunk_streak_task.store(0, Ordering::Relaxed);
+                                                let current = chunk_permits_task
+                                                    .load(Ordering::Relaxed)
+                                                    as usize;
+                                                if current > MIN_CONCURRENT_CHUNKS
+                                                    && chunk_permits_task
+                                                        .compare_exchange(
+                                                            current as u32,
+                                                            current as u32 - 1,
+                                                            Ordering::AcqRel,
+                                                            Ordering::Relaxed,
+                                                        )
+                                                        .is_ok()
+                                                {
+                                                    if let Ok(extra) =
+                                                        chunk_sem_task.clone().try_acquire_owned()
+                                                    {
+                                                        extra.forget();
+                                                    }
+                                                }
                                                 let delay = std::time::Duration::from_millis(700 * u64::from(attempt));
                                                 attempt += 1;
                                                 tokio::select! {
@@ -702,6 +880,19 @@ impl TransferManager {
                 }
             }
         }
+        let leftovers: Vec<UploadSession> = {
+            let mut guard = prestarted.lock().unwrap_or_else(|e| e.into_inner());
+            guard.drain().map(|(_, (session, _))| session).collect()
+        };
+        for session in leftovers {
+            if let Some(token) = session.resolved_token() {
+                let _ = self
+                    .client
+                    .cancel_upload_session(session.upload_origin().as_deref(), &token)
+                    .await;
+            }
+        }
+
         if let Some(e) = first_err {
             return Err(e);
         }
@@ -722,17 +913,20 @@ impl TransferManager {
             return Err(AppError::InvalidInput("No items selected".into()));
         }
         let cancel = self.register(&transfer_id);
+        let emit = Arc::new(emit);
         let res = self
             .download_items_inner(&transfer_id, items, dest_dir, &cancel, &emit)
             .await;
         self.unregister(&transfer_id);
         match &res {
-            Ok(p) => emit(TransferEvent::Completed {
+            Ok(p) => (emit.as_ref())(TransferEvent::Completed {
                 id: transfer_id,
                 saved_path: Some(p.to_string_lossy().to_string()),
             }),
-            Err(AppError::Cancelled) => emit(TransferEvent::Cancelled { id: transfer_id }),
-            Err(e) => emit(TransferEvent::Failed {
+            Err(AppError::Cancelled) => {
+                (emit.as_ref())(TransferEvent::Cancelled { id: transfer_id })
+            }
+            Err(e) => (emit.as_ref())(TransferEvent::Failed {
                 id: transfer_id,
                 error: e.to_string(),
             }),
@@ -746,10 +940,10 @@ impl TransferManager {
         items: Vec<(u64, String, bool)>,
         dest_dir: PathBuf,
         cancel: &CancellationToken,
-        emit: &F,
+        emit: &Arc<F>,
     ) -> Result<PathBuf, AppError>
     where
-        F: Fn(TransferEvent),
+        F: Fn(TransferEvent) + Send + Sync + 'static,
     {
         tokio::fs::create_dir_all(&dest_dir).await?;
         let (endpoint, out_name) = if items.len() == 1 && !items[0].2 {
@@ -776,112 +970,371 @@ impl TransferManager {
             )
         };
 
-        let resp = tokio::select! {
-            _ = cancel.cancelled() => return Err(AppError::Cancelled),
-            r = self.client.authed(reqwest::Method::GET, &endpoint)?.send() => r?,
-        };
-        if resp.status().as_u16() == 401 {
-            return Err(AppError::AuthRequired);
-        }
-        if !resp.status().is_success() {
-            return Err(AppError::Api {
-                code: "download_error".into(),
-                description: format!("HTTP {}", resp.status()),
-                status: resp.status().as_u16(),
-            });
-        }
-
-        let total = resp.content_length().unwrap_or(0);
-        emit(TransferEvent::Started {
+        let is_single_file = items.len() == 1 && !items[0].2;
+        let total = self.probe_download_size(&endpoint, cancel).await;
+        (emit.as_ref())(TransferEvent::Started {
             id: transfer_id.into(),
             name: out_name.clone(),
             kind: "download".into(),
-            total,
+            total: total.unwrap_or(0),
             local_path: None,
         });
 
-        let stem = Path::new(&out_name)
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("file");
-        let ext = Path::new(&out_name).extension().and_then(|s| s.to_str());
-        let mut target_path = dest_dir.join(&out_name);
-        let mut file = match tokio::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&target_path)
-            .await
-        {
-            Ok(f) => f,
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                let mut opened = None;
-                for n in 1..1000 {
-                    let candidate = match ext {
-                        Some(e) => dest_dir.join(format!("{stem} ({n}).{e}")),
-                        None => dest_dir.join(format!("{stem} ({n})")),
-                    };
-                    match tokio::fs::OpenOptions::new()
-                        .write(true)
-                        .create_new(true)
-                        .open(&candidate)
-                        .await
-                    {
-                        Ok(f) => {
-                            target_path = candidate;
-                            opened = Some(f);
-                            break;
-                        }
-                        Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
-                        Err(err) => return Err(AppError::from(err)),
+        let target_path = reserve_download_path(&dest_dir, &out_name).await?;
+        let part_path = dest_dir.join(format!(".{out_name}.liko-part"));
+        let _ = tokio::fs::remove_file(&part_path).await;
+
+        let mut res = Err(AppError::Network("téléchargement non démarré".into()));
+        if let Some(known_total) = total {
+            if is_single_file && known_total >= PARALLEL_DOWNLOAD_THRESHOLD {
+                match self
+                    .download_parallel(
+                        &endpoint,
+                        &part_path,
+                        known_total,
+                        transfer_id,
+                        &out_name,
+                        cancel,
+                        emit,
+                    )
+                    .await
+                {
+                    Ok(()) => res = Ok(()),
+                    Err(AppError::Cancelled) => res = Err(AppError::Cancelled),
+                    Err(_) => {
+                        let _ = tokio::fs::remove_file(&part_path).await;
                     }
                 }
-                match opened {
-                    Some(f) => f,
-                    None => tokio::fs::File::create(&target_path).await?,
-                }
             }
-            Err(e) => return Err(AppError::from(e)),
-        };
-        let mut stream = resp.bytes_stream();
-        let mut loaded = 0u64;
-        let mut last_emit = std::time::Instant::now();
+        }
+        if res.is_err() && !cancel.is_cancelled() {
+            res = self
+                .download_sequential(&endpoint, &part_path, transfer_id, &out_name, cancel, emit)
+                .await
+                .map(|_| ());
+        }
 
-        let write_res: Result<(), AppError> = async {
-            while let Some(chunk) = tokio::select! {
+        match res {
+            Ok(()) => {
+                let _ = tokio::fs::remove_file(&target_path).await;
+                tokio::fs::rename(&part_path, &target_path).await?;
+                let loaded = tokio::fs::metadata(&target_path)
+                    .await
+                    .map(|m| m.len())
+                    .unwrap_or_else(|_| total.unwrap_or(0));
+                (emit.as_ref())(TransferEvent::Progress {
+                    id: transfer_id.into(),
+                    name: out_name,
+                    kind: "download".into(),
+                    loaded,
+                    total: total.unwrap_or(loaded).max(loaded),
+                });
+                Ok(target_path)
+            }
+            Err(e) => {
+                let _ = tokio::fs::remove_file(&part_path).await;
+                Err(e)
+            }
+        }
+    }
+
+    async fn probe_download_size(&self, endpoint: &str, cancel: &CancellationToken) -> Option<u64> {
+        let req = self
+            .client
+            .authed(reqwest::Method::GET, endpoint)
+            .ok()?
+            .header("Range", "bytes=0-0")
+            .header("Accept-Encoding", "identity");
+        let resp = tokio::select! {
+            _ = cancel.cancelled() => return None,
+            r = req.send() => r.ok()?,
+        };
+        if let Some(total) = resp
+            .headers()
+            .get("content-range")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.rsplit('/').next())
+            .and_then(|v| v.trim().parse::<u64>().ok())
+        {
+            return Some(total);
+        }
+        if resp.status().as_u16() == 200 {
+            return resp.content_length();
+        }
+        None
+    }
+
+    async fn download_sequential<F>(
+        &self,
+        endpoint: &str,
+        part_path: &Path,
+        transfer_id: &str,
+        out_name: &str,
+        cancel: &CancellationToken,
+        emit: &Arc<F>,
+    ) -> Result<u64, AppError>
+    where
+        F: Fn(TransferEvent) + Send + Sync + 'static,
+    {
+        let mut loaded = tokio::fs::metadata(part_path)
+            .await
+            .map(|m| m.len())
+            .unwrap_or(0);
+        let mut attempt = 0u32;
+        loop {
+            let mut req = self.client.authed(reqwest::Method::GET, endpoint)?;
+            if loaded > 0 {
+                req = req
+                    .header("Range", format!("bytes={loaded}-"))
+                    .header("Accept-Encoding", "identity");
+            }
+            let resp = tokio::select! {
                 _ = cancel.cancelled() => return Err(AppError::Cancelled),
-                next = stream.next() => next,
-            } {
-                let bytes = chunk?;
-                file.write_all(&bytes).await?;
-                loaded += bytes.len() as u64;
-                if last_emit.elapsed().as_millis() as u64 >= PROGRESS_EMIT_INTERVAL_MS {
-                    last_emit = std::time::Instant::now();
-                    emit(TransferEvent::Progress {
-                        id: transfer_id.into(),
-                        name: out_name.clone(),
-                        kind: "download".into(),
-                        loaded,
-                        total,
+                r = req.send() => r?,
+            };
+            let status = resp.status().as_u16();
+            if status == 401 {
+                return Err(AppError::AuthRequired);
+            }
+            if status == 416 {
+                return Ok(loaded);
+            }
+            if status == 200 && loaded > 0 {
+                loaded = 0;
+                let _ = tokio::fs::remove_file(part_path).await;
+            }
+            if !resp.status().is_success() {
+                attempt += 1;
+                if attempt >= DOWNLOAD_MAX_ATTEMPTS {
+                    return Err(AppError::Api {
+                        code: "download_error".into(),
+                        description: format!("HTTP {status}"),
+                        status,
                     });
                 }
+                tokio::time::sleep(std::time::Duration::from_millis(
+                    400 * u64::from(attempt),
+                ))
+                .await;
+                continue;
             }
-            file.flush().await?;
-            Ok(())
+
+            let file = tokio::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(part_path)
+                .await?;
+            let mut writer = tokio::io::BufWriter::with_capacity(COPY_BUFFER, file);
+            let mut last_emit = std::time::Instant::now();
+            let stream_res: Result<bool, AppError> = async {
+                let mut stream = resp.bytes_stream();
+                loop {
+                    let next = tokio::select! {
+                        _ = cancel.cancelled() => return Err(AppError::Cancelled),
+                        n = stream.next() => n,
+                    };
+                    match next {
+                        None => return Ok(true),
+                        Some(Ok(bytes)) => {
+                            writer.write_all(&bytes).await?;
+                            loaded += bytes.len() as u64;
+                            if last_emit.elapsed().as_millis() as u64 >= PROGRESS_EMIT_INTERVAL_MS {
+                                last_emit = std::time::Instant::now();
+                                (emit.as_ref())(TransferEvent::Progress {
+                                    id: transfer_id.into(),
+                                    name: out_name.into(),
+                                    kind: "download".into(),
+                                    loaded,
+                                    total: loaded,
+                                });
+                            }
+                        }
+                        Some(Err(_)) => return Ok(false),
+                    }
+                }
+            }
+            .await;
+            writer.flush().await?;
+            drop(writer);
+
+            match stream_res {
+                Ok(true) => return Ok(loaded),
+                Ok(false) => {}
+                Err(e) => return Err(e),
+            }
+            attempt += 1;
+            if attempt >= DOWNLOAD_MAX_ATTEMPTS {
+                return Err(AppError::Network(format!(
+                    "Téléchargement interrompu après {attempt} tentatives"
+                )));
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(
+                400 * u64::from(attempt),
+            ))
+            .await;
         }
-        .await;
-        if let Err(e) = write_res {
-            drop(file);
-            let _ = tokio::fs::remove_file(&target_path).await;
-            return Err(e);
+    }
+
+    async fn download_parallel<F>(
+        &self,
+        endpoint: &str,
+        part_path: &Path,
+        total: u64,
+        transfer_id: &str,
+        out_name: &str,
+        cancel: &CancellationToken,
+        emit: &Arc<F>,
+    ) -> Result<(), AppError>
+    where
+        F: Fn(TransferEvent) + Send + Sync + 'static,
+    {
+        if total == 0 {
+            return Err(AppError::Network("taille de téléchargement inconnue".into()));
         }
-        emit(TransferEvent::Progress {
-            id: transfer_id.into(),
-            name: out_name,
-            kind: "download".into(),
-            loaded,
-            total: total.max(loaded),
-        });
-        Ok(target_path)
+        let parts = (total / MIN_PART_SIZE).clamp(1, PARALLEL_DOWNLOAD_PARTS);
+        if parts < 2 {
+            return Err(AppError::Network("trop petit pour un découpage".into()));
+        }
+        let chunk = total.div_ceil(parts);
+        let piece_path = |index: u64| part_path.with_extension(format!("liko-part{index}"));
+
+        let piece_cancel = cancel.child_token();
+        let loaded = Arc::new(AtomicU64::new(0));
+        let last_emit = Arc::new(Mutex::new(std::time::Instant::now()));
+        let mut tasks = tokio::task::JoinSet::new();
+
+        for index in 0..parts {
+            let start = index * chunk;
+            if start >= total {
+                break;
+            }
+            let end = (start + chunk).min(total) - 1;
+            let client = self.client.clone();
+            let endpoint = endpoint.to_string();
+            let piece = piece_path(index);
+            let cancel = piece_cancel.clone();
+            let loaded = Arc::clone(&loaded);
+            let emit = Arc::clone(emit);
+            let last_emit = Arc::clone(&last_emit);
+            let id = transfer_id.to_string();
+            let name = out_name.to_string();
+            tasks.spawn(async move {
+                let req = client
+                    .authed(reqwest::Method::GET, &endpoint)?
+                    .header("Range", format!("bytes={start}-{end}"))
+                    .header("Accept-Encoding", "identity");
+                let resp = tokio::select! {
+                    _ = cancel.cancelled() => return Err(AppError::Cancelled),
+                    r = req.send() => r?,
+                };
+                if resp.status().as_u16() != 206 {
+                    return Err(AppError::Network(format!(
+                        "plage refusée (HTTP {})",
+                        resp.status().as_u16()
+                    )));
+                }
+                let file = tokio::fs::File::create(&piece).await?;
+                let mut writer = tokio::io::BufWriter::with_capacity(COPY_BUFFER, file);
+                let mut stream = resp.bytes_stream();
+                loop {
+                    let next = tokio::select! {
+                        _ = cancel.cancelled() => return Err(AppError::Cancelled),
+                        n = stream.next() => n,
+                    };
+                    match next {
+                        None => break,
+                        Some(Ok(bytes)) => {
+                            writer.write_all(&bytes).await?;
+                            let done =
+                                loaded.fetch_add(bytes.len() as u64, Ordering::Relaxed)
+                                    + bytes.len() as u64;
+                            let should_emit = {
+                                let mut guard =
+                                    last_emit.lock().unwrap_or_else(|e| e.into_inner());
+                                if guard.elapsed().as_millis() as u64
+                                    >= PROGRESS_EMIT_INTERVAL_MS
+                                {
+                                    *guard = std::time::Instant::now();
+                                    true
+                                } else {
+                                    false
+                                }
+                            };
+                            if should_emit {
+                                (emit.as_ref())(TransferEvent::Progress {
+                                    id: id.clone(),
+                                    name: name.clone(),
+                                    kind: "download".into(),
+                                    loaded: done,
+                                    total,
+                                });
+                            }
+                        }
+                        Some(Err(e)) => return Err(AppError::Network(e.to_string())),
+                    }
+                }
+                writer.flush().await?;
+                drop(writer);
+                if let Ok(meta) = tokio::fs::metadata(&piece).await {
+                    let expected = end - start + 1;
+                    if meta.len() != expected {
+                        return Err(AppError::Network(format!(
+                            "plage incomplète ({}/{expected} octets)",
+                            meta.len()
+                        )));
+                    }
+                }
+                Ok::<(), AppError>(())
+            });
+        }
+
+        let mut failure: Option<AppError> = None;
+        while let Some(joined) = tasks.join_next().await {
+            match joined {
+                Ok(Ok(())) => {}
+                Ok(Err(AppError::Cancelled)) => {
+                    piece_cancel.cancel();
+                    failure = Some(AppError::Cancelled);
+                }
+                Ok(Err(e)) => {
+                    piece_cancel.cancel();
+                    if failure.is_none() {
+                        failure = Some(e);
+                    }
+                }
+                Err(e) => {
+                    piece_cancel.cancel();
+                    if failure.is_none() {
+                        failure = Some(AppError::Network(e.to_string()));
+                    }
+                }
+            }
+        }
+
+        if let Some(err) = failure {
+            for index in 0..parts {
+                let _ = tokio::fs::remove_file(piece_path(index)).await;
+            }
+            return Err(err);
+        }
+
+        let out = tokio::fs::File::create(part_path).await?;
+        let mut writer = tokio::io::BufWriter::with_capacity(COPY_BUFFER, out);
+        let mut buf = vec![0u8; COPY_BUFFER];
+        for index in 0..parts {
+            let piece = piece_path(index);
+            let mut file = tokio::fs::File::open(&piece).await?;
+            loop {
+                let read = file.read(&mut buf).await?;
+                if read == 0 {
+                    break;
+                }
+                writer.write_all(&buf[..read]).await?;
+            }
+            writer.flush().await?;
+            let _ = tokio::fs::remove_file(&piece).await;
+        }
+        Ok(())
     }
 }
 
@@ -1011,5 +1464,55 @@ mod tests {
         assert_eq!(sanitize_filename("a<b>c:d\"e|f?g*h.txt"), "a_b_c_d_e_f_g_h.txt");
         assert_eq!(sanitize_filename("trailing... "), "trailing");
         assert_eq!(sanitize_filename("../secret.pdf"), "secret.pdf");
+    }
+
+    #[tokio::test]
+    async fn test_download_probes_size_then_streams_to_disk() {
+        use wiremock::matchers::header;
+
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/2/drive/871043/files/50/download"))
+            .respond_with(ResponseTemplate::new(200).set_body_bytes(b"hello world".to_vec()))
+            .mount(&server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/2/drive/871043/files/50/download"))
+            .and(header("range", "bytes=0-0"))
+            .respond_with(
+                ResponseTemplate::new(206)
+                    .insert_header("content-range", "bytes 0-0/11")
+                    .set_body_bytes(b"h".to_vec()),
+            )
+            .mount(&server)
+            .await;
+
+        let client = Arc::new(KDriveClient::new(server.uri(), Some("tok".into())).unwrap());
+        let mgr = TransferManager::new(client);
+        let dir = tempfile::tempdir().unwrap();
+        let events = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let sink = events.clone();
+        let saved = mgr
+            .download_items(
+                "tx-dl".into(),
+                vec![(50, "note.txt".into(), false)],
+                dir.path().to_path_buf(),
+                move |ev| sink.lock().unwrap().push(ev),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(std::fs::read(&saved).unwrap(), b"hello world");
+        assert_eq!(saved.file_name().unwrap(), "note.txt");
+        let started_total = events
+            .lock()
+            .unwrap()
+            .iter()
+            .find_map(|ev| match ev {
+                TransferEvent::Started { total, .. } => Some(*total),
+                _ => None,
+            });
+        assert_eq!(started_total, Some(11), "the probe must announce the size");
+        assert!(!dir.path().join(".note.txt.liko-part").exists());
     }
 }
