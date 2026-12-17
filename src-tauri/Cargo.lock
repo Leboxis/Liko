@@ -2183,7 +2183,7 @@ dependencies = [
 
 [[package]]
 name = "liko"
-version = "0.1.0"
+version = "0.1.7"
 dependencies = [
  "liko-core",
  "serde",

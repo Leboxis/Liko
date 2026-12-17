@@ -103,6 +103,7 @@ jobs:
           echo "Building Liko v$VERSION"
 
           npx tauri ios init --ci
+          npx tauri icon src/assets/orvian-logo.png
           PBXPROJ=$(find src-tauri/gen/apple -name "project.pbxproj" | head -n 1)
           echo "Patching unsigned build settings in $PBXPROJ"
           node -e '

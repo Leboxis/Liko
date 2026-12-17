@@ -41,6 +41,7 @@ workflows:
           set -euo pipefail
           export PATH="$HOME/.cargo/bin:$PATH"
           npx tauri ios init --ci
+          npx tauri icon src/assets/orvian-logo.png
           PBXPROJ=$(find src-tauri/gen/apple -name "project.pbxproj" | head -n 1)
           echo "Patching unsigned build settings in $PBXPROJ"
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; CODE_SIGNING_ALLOWED = NO; CODE_SIGNING_REQUIRED = NO; CODE_SIGN_IDENTITY = "";/g' "$PBXPROJ"
