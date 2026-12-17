@@ -47,6 +47,24 @@ describe('Apple native VideoPlayer & format support', () => {
     expect(onMetadata).toHaveBeenCalledWith({ duration: 12.5, width: 1920, height: 1080 });
   });
 
+  it('offers a retry when playback fails on a supported container', () => {
+    const { container } = render(
+      <VideoPlayer src="http://127.0.0.1:9999/media/4" title="clip.mp4" />,
+    );
+    const video = container.querySelector('video');
+    expect(video).toBeInTheDocument();
+
+    fireEvent.error(video as HTMLVideoElement);
+
+    expect(screen.getByText('Lecture interrompue')).toBeInTheDocument();
+    expect(screen.queryByText(/non natif iOS/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Réessayer/ }));
+
+    expect(container.querySelector('video')).toBeInTheDocument();
+    expect(screen.queryByTestId('video-unsupported-fallback')).toBeNull();
+  });
+
   it('shows clean fallback card for unsupported .mkv files', () => {
     const onDownload = vi.fn();
     const onExternal = vi.fn();

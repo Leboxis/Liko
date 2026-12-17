@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { BulkActionBar } from '@/components/BulkActionBar';
 import { CategoryView } from '@/components/CategoryView';
-import { ConfirmDuplicateUploadModal } from '@/components/FileDialogs';
+import { ConfirmDuplicateUploadModal, FolderPickerModal } from '@/components/FileDialogs';
 import { MobileBreadcrumb } from '@/components/MobileBreadcrumb';
 import { PinnedSpacesBar } from '@/components/PinnedSpacesBar';
 import { QuickLookModal } from '@/components/QuickLookModal';
@@ -84,6 +84,41 @@ describe('PC Parity Features on Mobile', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Déplacer Alpha après' }));
     const grid = screen.getByTestId('category-grid');
     expect(grid.textContent?.indexOf('Beta')).toBeLessThan(grid.textContent?.indexOf('Alpha') ?? 0);
+  });
+
+  it('lets the folder picker walk back up to the root', async () => {
+    const sub: FileItem = {
+      id: 9,
+      name: 'Photos',
+      type: 'dir',
+      has_thumbnail: false,
+      is_favorite: false,
+      categories: [],
+    };
+    const sibling: FileItem = {
+      id: 4,
+      name: 'Docs',
+      type: 'dir',
+      has_thumbnail: false,
+      is_favorite: false,
+      categories: [],
+    };
+    const listSpy = vi
+      .spyOn(api, 'listFolder')
+      .mockResolvedValueOnce({ files: [sub], cursor: null, has_more: false })
+      .mockResolvedValue({ files: [sibling], cursor: null, has_more: false });
+
+    render(
+      <FolderPickerModal open mode="move" rootId={1} onClose={vi.fn()} onPick={vi.fn()} />,
+    );
+
+    fireEvent.click(await screen.findByText('Photos'));
+    await waitFor(() => expect(listSpy).toHaveBeenLastCalledWith(9, 'name', 'asc', false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dossier parent' }));
+    await waitFor(() => expect(listSpy).toHaveBeenLastCalledWith(1, 'name', 'asc', false));
+    expect(screen.queryByRole('button', { name: 'Dossier parent' })).toBeNull();
+    listSpy.mockRestore();
   });
 
   it('supports editing and saving text files inside QuickLookModal', async () => {

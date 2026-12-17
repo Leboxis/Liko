@@ -8,6 +8,7 @@ import {
   IconMaximize,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
+  IconRefresh,
   IconRewindBackward10,
   IconRewindForward10,
   IconStar,
@@ -97,6 +98,7 @@ export function VideoPlayer({
   const [hudVisible, setHudVisible] = useState(true);
   const [seekFeedback, setSeekFeedback] = useState<'-10s' | '+10s' | null>(null);
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   const scheduleHide = useCallback(() => {
     if (hideTimer.current != null) window.clearTimeout(hideTimer.current);
@@ -196,6 +198,13 @@ export function VideoPlayer({
 
   const unsupportedReason = !support.supported ? support.reason : runtimeError;
 
+  const retryPlayback = () => {
+    setRuntimeError(null);
+    setPlaying(false);
+    setCurrentTime(0);
+    setReloadNonce((nonce) => nonce + 1);
+  };
+
   return (
     <div
       ref={containerRef}
@@ -210,14 +219,28 @@ export function VideoPlayer({
           <div className="flex size-12 items-center justify-center rounded-[14px] bg-[#F59E0B]/15 text-[#FBBF24]">
             <IconAlertTriangle size={24} />
           </div>
-          <Badge variant="amber">Format .{support.ext || 'vidéo'} non natif iOS</Badge>
+          <Badge variant="amber">
+            {support.supported
+              ? 'Lecture interrompue'
+              : `Format .${support.ext || 'vidéo'} non natif iOS`}
+          </Badge>
           <p className="text-[15px] font-semibold tracking-[-0.02em] text-white truncate max-w-full">
             {title}
           </p>
           <p className="text-[12.5px] leading-relaxed text-[#9A9BA3]">{unsupportedReason}</p>
           <div className="mt-2 flex w-full flex-col gap-2">
+            {support.supported && (
+              <Button variant="accent" className="w-full" onClick={retryPlayback}>
+                <IconRefresh size={16} />
+                Réessayer
+              </Button>
+            )}
             {onOpenExternal && (
-              <Button variant="accent" className="w-full" onClick={onOpenExternal}>
+              <Button
+                variant={support.supported ? 'secondary' : 'accent'}
+                className="w-full"
+                onClick={onOpenExternal}
+              >
                 <IconExternalLink size={16} />
                 Ouvrir dans VLC / app externe
               </Button>
@@ -233,6 +256,7 @@ export function VideoPlayer({
       ) : (
         <div className="relative flex size-full items-center justify-center" onClick={handleSurfaceTap}>
           <video
+            key={reloadNonce}
             ref={videoRef}
             src={src}
             poster={poster}

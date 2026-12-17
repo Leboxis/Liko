@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { IconFolderFilled } from '@tabler/icons-react';
+import { IconArrowUp, IconFolderFilled } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -131,11 +131,13 @@ export function FolderPickerModal({
   onPick: (destId: number) => Promise<void> | void;
 }) {
   const [folders, setFolders] = useState<FileItem[]>([]);
-  const [currentId, setCurrentId] = useState(rootId);
+  const [trail, setTrail] = useState<{ id: number; name: string }[]>([]);
+  const currentId = trail.length > 0 ? trail[trail.length - 1].id : rootId;
+  const currentName = trail.length > 0 ? trail[trail.length - 1].name : 'Drive';
 
   useEffect(() => {
     if (!open) return;
-    setCurrentId(rootId);
+    setTrail([]);
   }, [open, rootId]);
 
   useEffect(() => {
@@ -161,11 +163,22 @@ export function FolderPickerModal({
           <DrawerTitle>{mode === 'move' ? 'Déplacer vers…' : 'Copier vers…'}</DrawerTitle>
         </DrawerHeader>
         <div className="scroll-contain flex max-h-[50dvh] flex-col gap-1.5 px-4 pb-4">
+          {trail.length > 0 && (
+            <button
+              type="button"
+              aria-label="Dossier parent"
+              onClick={() => setTrail((prev) => prev.slice(0, -1))}
+              className="flex min-h-[46px] items-center gap-3 rounded-[12px] border border-border-default bg-surface px-3 text-left text-[13px] font-medium text-ink-secondary cursor-pointer"
+            >
+              <IconArrowUp size={18} />
+              <span className="truncate">Remonter depuis {currentName}</span>
+            </button>
+          )}
           {folders.map((dir) => (
             <button
               key={dir.id}
               type="button"
-              onClick={() => setCurrentId(dir.id)}
+              onClick={() => setTrail((prev) => [...prev, { id: dir.id, name: dir.name }])}
               className="flex min-h-[46px] items-center gap-3 rounded-[12px] border border-border-subtle bg-tray px-3 text-left text-[14px] font-medium text-ink cursor-pointer"
             >
               <IconFolderFilled size={20} style={{ color: dir.color || 'var(--user-accent)' }} />

@@ -300,6 +300,16 @@ export default function App() {
     [activeTab, exitSelectMode, openFolder, openSpecialView],
   );
 
+  const runMutation = useCallback(async (label: string, run: () => Promise<unknown>) => {
+    try {
+      await run();
+    } catch (err) {
+      const st = useDriveStore.getState();
+      st.setApiError({ message: `${label} : ${toErrorMessage(err)}` });
+      await st.refreshAfterMutation().catch(() => {});
+    }
+  }, []);
+
   const handleOpenSearch = useCallback(() => setSearchOpen(true), []);
   const handleOpenFilters = useCallback(() => setFilterOpen(true), []);
   const handleToggleViewMode = useCallback(() => {
@@ -749,10 +759,10 @@ export default function App() {
           });
           useDriveStore.getState().optimisticRemove(selectedArray, { affectsTrash: true });
           exitSelectMode();
-          void api
-            .restoreTrashItems(pairs)
-            .then(() => useDriveStore.getState().refreshAfterMutation())
-            .catch((err) => useDriveStore.getState().setApiError({ message: toErrorMessage(err) }));
+          void runMutation('Restauration', async () => {
+            await api.restoreTrashItems(pairs);
+            await useDriveStore.getState().refreshAfterMutation();
+          });
         }}
       />
 
@@ -833,10 +843,10 @@ export default function App() {
         onTrash={(item, permanent) => setPendingTrash({ ids: [item.id], permanent })}
         onRestore={(item) => {
           useDriveStore.getState().optimisticRemove([item.id], { affectsTrash: true });
-          void api
-            .restoreTrashItems([[item.id, item.parent_id ?? rootFolder.id]])
-            .then(() => useDriveStore.getState().refreshAfterMutation())
-            .catch((err) => useDriveStore.getState().setApiError({ message: toErrorMessage(err) }));
+          void runMutation('Restauration', async () => {
+            await api.restoreTrashItems([[item.id, item.parent_id ?? rootFolder.id]]);
+            await useDriveStore.getState().refreshAfterMutation();
+          });
         }}
       />
 
@@ -850,11 +860,14 @@ export default function App() {
           if (!promptModal) return;
           if (promptModal.mode === 'new-folder') {
             const parentId = breadcrumbs.at(-1)?.id ?? rootFolder.id;
-            await api.createFolder(parentId, value);
-            await useDriveStore.getState().refreshAfterMutation();
+            await runMutation('Création du dossier', async () => {
+              await api.createFolder(parentId, value);
+              await useDriveStore.getState().refreshAfterMutation();
+            });
           } else {
-            useDriveStore.getState().optimisticRename(promptModal.item.id, value);
-            await api.renameItem(promptModal.item.id, value);
+            const { item } = promptModal;
+            useDriveStore.getState().optimisticRename(item.id, value);
+            await runMutation('Renommage', () => api.renameItem(item.id, value));
           }
         }}
       />
@@ -864,7 +877,7 @@ export default function App() {
         onClose={() => setColorFolder(null)}
         onSelectColor={async (id, color) => {
           useDriveStore.getState().optimisticColor([id], color);
-          await api.setFolderColor(id, color);
+          await runMutation('Couleur du dossier', () => api.setFolderColor(id, color));
         }}
       />
 
@@ -875,18 +888,22 @@ export default function App() {
         onClose={() => setFolderPicker(null)}
         onPick={async (destId) => {
           if (!folderPicker) return;
-          const ids = folderPicker.ids;
-          if (folderPicker.mode === 'move') {
+          const { ids, mode } = folderPicker;
+          if (mode === 'move') {
             useDriveStore.getState().optimisticRemove(ids, { invalidateDestId: destId });
             exitSelectMode();
-            const res = await api.moveItems(ids, destId);
-            if (res?.cancel_ids?.length) {
-              useDriveStore.getState().recordUndo('Déplacement', res.cancel_ids);
-            }
+            await runMutation('Déplacement', async () => {
+              const res = await api.moveItems(ids, destId);
+              if (res?.cancel_ids?.length) {
+                useDriveStore.getState().recordUndo('Déplacement', res.cancel_ids);
+              }
+            });
           } else {
             exitSelectMode();
-            await api.copyItems(ids, destId);
-            await useDriveStore.getState().refreshAfterMutation({ invalidateFolderId: destId });
+            await runMutation('Copie', async () => {
+              await api.copyItems(ids, destId);
+              await useDriveStore.getState().refreshAfterMutation({ invalidateFolderId: destId });
+            });
           }
         }}
       />
@@ -901,14 +918,16 @@ export default function App() {
           const { ids, permanent } = pendingTrash;
           useDriveStore.getState().optimisticRemove(ids, { affectsTrash: true });
           exitSelectMode();
-          if (permanent) {
-            await api.permanentlyDeleteTrashItems(ids);
-          } else {
-            const res = await api.trashItems(ids);
-            if (res?.cancel_ids?.length) {
-              useDriveStore.getState().recordUndo('Mis à la corbeille', res.cancel_ids);
+          await runMutation('Suppression', async () => {
+            if (permanent) {
+              await api.permanentlyDeleteTrashItems(ids);
+            } else {
+              const res = await api.trashItems(ids);
+              if (res?.cancel_ids?.length) {
+                useDriveStore.getState().recordUndo('Mis à la corbeille', res.cancel_ids);
+              }
             }
-          }
+          });
         }}
       />
 
@@ -918,7 +937,7 @@ export default function App() {
         permanent
         onClose={() => setConfirmEmptyTrash(false)}
         onConfirm={async () => {
-          await emptyTrash();
+          await runMutation('Vidage de la corbeille', () => emptyTrash());
         }}
       />
 

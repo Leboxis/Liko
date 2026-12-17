@@ -1219,72 +1219,104 @@ impl TransferManager {
             let id = transfer_id.to_string();
             let name = out_name.to_string();
             tasks.spawn(async move {
-                let req = client
-                    .authed(reqwest::Method::GET, &endpoint)?
-                    .header("Range", format!("bytes={start}-{end}"))
-                    .header("Accept-Encoding", "identity");
-                let resp = tokio::select! {
-                    _ = cancel.cancelled() => return Err(AppError::Cancelled),
-                    r = req.send() => r?,
-                };
-                if resp.status().as_u16() != 206 {
-                    return Err(AppError::Network(format!(
-                        "plage refusée (HTTP {})",
-                        resp.status().as_u16()
-                    )));
-                }
-                let file = tokio::fs::File::create(&piece).await?;
-                let mut writer = tokio::io::BufWriter::with_capacity(COPY_BUFFER, file);
-                let mut stream = resp.bytes_stream();
+                let expected = end - start + 1;
+                let mut attempt = 0u32;
                 loop {
-                    let next = tokio::select! {
+                    attempt += 1;
+                    let req = client
+                        .authed(reqwest::Method::GET, &endpoint)?
+                        .header("Range", format!("bytes={start}-{end}"))
+                        .header("Accept-Encoding", "identity");
+                    let resp = tokio::select! {
                         _ = cancel.cancelled() => return Err(AppError::Cancelled),
-                        n = stream.next() => n,
+                        r = req.send() => r?,
                     };
-                    match next {
-                        None => break,
-                        Some(Ok(bytes)) => {
-                            writer.write_all(&bytes).await?;
-                            let done =
-                                loaded.fetch_add(bytes.len() as u64, Ordering::Relaxed)
-                                    + bytes.len() as u64;
-                            let should_emit = {
-                                let mut guard =
-                                    last_emit.lock().unwrap_or_else(|e| e.into_inner());
-                                if guard.elapsed().as_millis() as u64
-                                    >= PROGRESS_EMIT_INTERVAL_MS
-                                {
-                                    *guard = std::time::Instant::now();
-                                    true
-                                } else {
-                                    false
-                                }
+                    let failure = if resp.status().as_u16() != 206 {
+                        AppError::Network(format!(
+                            "plage refusée (HTTP {})",
+                            resp.status().as_u16()
+                        ))
+                    } else {
+                        let file = tokio::fs::File::create(&piece).await?;
+                        let mut writer = tokio::io::BufWriter::with_capacity(COPY_BUFFER, file);
+                        let mut stream = resp.bytes_stream();
+                        let stream_failure = loop {
+                            let next = tokio::select! {
+                                _ = cancel.cancelled() => return Err(AppError::Cancelled),
+                                n = stream.next() => n,
                             };
-                            if should_emit {
-                                (emit.as_ref())(TransferEvent::Progress {
-                                    id: id.clone(),
-                                    name: name.clone(),
-                                    kind: "download".into(),
-                                    loaded: done,
-                                    total,
-                                });
+                            match next {
+                                None => break None,
+                                Some(Ok(bytes)) => {
+                                    if let Err(e) = writer.write_all(&bytes).await {
+                                        break Some(AppError::from(e));
+                                    }
+                                    let done = loaded
+                                        .fetch_add(bytes.len() as u64, Ordering::Relaxed)
+                                        + bytes.len() as u64;
+                                    let should_emit = {
+                                        let mut guard =
+                                            last_emit.lock().unwrap_or_else(|e| e.into_inner());
+                                        if guard.elapsed().as_millis() as u64
+                                            >= PROGRESS_EMIT_INTERVAL_MS
+                                        {
+                                            *guard = std::time::Instant::now();
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    };
+                                    if should_emit {
+                                        (emit.as_ref())(TransferEvent::Progress {
+                                            id: id.clone(),
+                                            name: name.clone(),
+                                            kind: "download".into(),
+                                            loaded: done,
+                                            total,
+                                        });
+                                    }
+                                }
+                                Some(Err(e)) => break Some(AppError::Network(e.to_string())),
+                            }
+                        };
+                        if let Err(e) = writer.flush().await {
+                            drop(writer);
+                            return Err(AppError::from(e));
+                        }
+                        drop(writer);
+                        match stream_failure {
+                            Some(e) => e,
+                            None => {
+                                let actual = tokio::fs::metadata(&piece)
+                                    .await
+                                    .map(|m| m.len())
+                                    .unwrap_or(0);
+                                if actual == expected {
+                                    return Ok(());
+                                }
+                                AppError::Network(format!(
+                                    "plage incomplète ({actual}/{expected} octets)"
+                                ))
                             }
                         }
-                        Some(Err(e)) => return Err(AppError::Network(e.to_string())),
+                    };
+
+                    if attempt >= DOWNLOAD_MAX_ATTEMPTS {
+                        return Err(match failure {
+                            AppError::Network(msg) => {
+                                AppError::Network(format!("{msg} après {attempt} tentatives"))
+                            }
+                            other => other,
+                        });
                     }
+                    let written = tokio::fs::metadata(&piece)
+                        .await
+                        .map(|m| m.len())
+                        .unwrap_or(0);
+                    loaded.fetch_sub(written, Ordering::Relaxed);
+                    tokio::time::sleep(std::time::Duration::from_millis(400 * u64::from(attempt)))
+                        .await;
                 }
-                writer.flush().await?;
-                drop(writer);
-                if let Ok(meta) = tokio::fs::metadata(&piece).await {
-                    let expected = end - start + 1;
-                    if meta.len() != expected {
-                        return Err(AppError::Network(format!(
-                            "plage incomplète ({}/{expected} octets)",
-                            meta.len()
-                        )));
-                    }
-                }
-                Ok::<(), AppError>(())
             });
         }
 
