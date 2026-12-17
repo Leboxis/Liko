@@ -14,7 +14,7 @@ export const memoryViewCache = new Map<string, CachedViewEntry>();
 export const inflightPrefetches = new Set<string>();
 export const inflightSpecialPrefetches = new Map<string, Promise<PagedFiles | null>>();
 export const MAX_MEMORY_VIEWS = 160;
-export const VIEW_CACHE_TTL_MS = 45_000;
+export const VIEW_CACHE_TTL_MS = 180_000;
 export const FAVORITES_INITIAL_LIMIT = 100;
 export const FAVORITES_MORE_LIMIT = 200;
 export const DEFAULT_ROOT_STORAGE_KEY = 'orvian:default-root';
@@ -43,8 +43,21 @@ export function specialCacheKey(
   return sortBy === 'default' ? base : `${base}:${sortBy}:${sortDir}`;
 }
 
+const sortMemo = new WeakMap<FileItem[], Map<string, FileItem[]>>();
+
 export function sortItems(files: FileItem[], field: SortField, dir: 'asc' | 'desc'): FileItem[] {
   if (field === 'default') return files;
+  const memoKey = `${field}:${dir}`;
+  const perField = sortMemo.get(files);
+  const hit = perField?.get(memoKey);
+  if (hit) return hit;
+  const sorted = sortItemsUncached(files, field, dir);
+  if (perField) perField.set(memoKey, sorted);
+  else sortMemo.set(files, new Map([[memoKey, sorted]]));
+  return sorted;
+}
+
+function sortItemsUncached(files: FileItem[], field: SortField, dir: 'asc' | 'desc'): FileItem[] {
   const sign = dir === 'asc' ? 1 : -1;
   return [...files].sort((a, b) => {
     const dirOrder = (b.type === 'dir' ? 1 : 0) - (a.type === 'dir' ? 1 : 0);
@@ -69,6 +82,29 @@ export function sortItems(files: FileItem[], field: SortField, dir: 'asc' | 'des
     }
     return ord * sign;
   });
+}
+
+export function sameFileList(a: FileItem[], b: FileItem[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    const x = a[i];
+    const y = b[i];
+    if (x === y) continue;
+    if (
+      x.id !== y.id ||
+      x.name !== y.name ||
+      x.size !== y.size ||
+      x.last_modified_at !== y.last_modified_at ||
+      x.has_thumbnail !== y.has_thumbnail ||
+      x.is_favorite !== y.is_favorite ||
+      x.color !== y.color ||
+      (x.categories?.length ?? 0) !== (y.categories?.length ?? 0)
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function invalidateMemoryKeys(predicate: (key: string) => boolean) {

@@ -26,6 +26,7 @@ import { usePrefsStore } from '@/stores/prefsStore';
 
 interface VideoPlayerProps {
   src: string;
+  poster?: string;
   title: string;
   mimeType?: string | null;
   isFavorite?: boolean;
@@ -56,6 +57,7 @@ function fmtTime(sec: number): string {
  */
 export function VideoPlayer({
   src,
+  poster,
   title,
   mimeType,
   isFavorite = false,
@@ -233,6 +235,7 @@ export function VideoPlayer({
           <video
             ref={videoRef}
             src={src}
+            poster={poster}
             playsInline
             preload="metadata"
             controls={false}

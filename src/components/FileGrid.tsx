@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { IconClock, IconFolderOff, IconRefresh, IconSearch, IconStar, IconTrash } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,6 +18,7 @@ interface FileGridProps {
   showCategories?: boolean;
   showExtension?: boolean;
   aspect?: string;
+  thumbSize?: number;
   selecting?: boolean;
   selectedIds?: Set<number>;
   emptyLabel?: string;
@@ -25,6 +27,7 @@ interface FileGridProps {
   onOpenActions: (item: FileItem) => void;
   onToggleSelect?: (id: number) => void;
   onEndReached?: () => void;
+  onPrefetch?: (id: number) => void;
   onRefresh?: () => void;
 }
 
@@ -40,6 +43,7 @@ export const FileGrid = memo(function FileGrid({
   showCategories = true,
   showExtension = false,
   aspect = '4:3',
+  thumbSize = 400,
   selecting = false,
   selectedIds,
   emptyLabel = 'Aucun élément ici',
@@ -48,9 +52,13 @@ export const FileGrid = memo(function FileGrid({
   onOpenActions,
   onToggleSelect,
   onEndReached,
+  onPrefetch,
   onRefresh,
 }: FileGridProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [scrollParent, setScrollParent] = useState<HTMLElement | null>(null);
+  const [virtualReady, setVirtualReady] = useState(false);
   const categoryMap = useMemo(
     () => new Map(categories.map((c) => [c.id, c])),
     [categories],
@@ -68,6 +76,23 @@ export const FileGrid = memo(function FileGrid({
     obs.observe(sentinelRef.current);
     return () => obs.disconnect();
   }, [hasMore, onEndReached, items.length]);
+
+  useEffect(() => {
+    const parent = rootRef.current?.closest('.scroll-contain');
+    if (!(parent instanceof HTMLElement)) return;
+    setScrollParent(parent);
+    setVirtualReady(parent.clientHeight > 0);
+  }, []);
+
+  const columns = 3;
+  const rowCount = Math.ceil(items.length / columns);
+  const estimateRow = aspect === '1:1' ? 150 : aspect === '16:10' ? 176 : 196;
+  const rowVirtualizer = useVirtualizer({
+    count: virtualReady ? rowCount : 0,
+    getScrollElement: () => scrollParent,
+    estimateSize: () => estimateRow,
+    overscan: 4,
+  });
 
   if (loading && items.length === 0) {
     return (
@@ -109,28 +134,53 @@ export const FileGrid = memo(function FileGrid({
     );
   }
 
+  const renderCard = (item: FileItem, index: number) => (
+    <FileCard
+      key={item.id}
+      item={item}
+      categoryMap={categoryMap}
+      videoMeta={videoMeta?.[item.id]}
+      inTrash={inTrash}
+      showSize={showSize}
+      showCategories={showCategories}
+      showExtension={showExtension}
+      aspect={aspect}
+      thumbSize={thumbSize}
+      priority={index < columns * 2}
+      selecting={selecting}
+      selected={Boolean(selectedIds?.has(item.id))}
+      onOpen={onOpen}
+      onOpenActions={onOpenActions}
+      onToggleSelect={onToggleSelect}
+      onIntent={onPrefetch}
+    />
+  );
+
   return (
-    <div className="px-3 pt-3 pb-28">
-      <div data-testid="file-grid-cols" className="grid grid-cols-3 gap-2.5 auto-rows-fr">
-        {items.map((item) => (
-          <FileCard
-            key={item.id}
-            item={item}
-            categoryMap={categoryMap}
-            videoMeta={videoMeta?.[item.id]}
-            inTrash={inTrash}
-            showSize={showSize}
-            showCategories={showCategories}
-            showExtension={showExtension}
-            aspect={aspect}
-            selecting={selecting}
-            selected={Boolean(selectedIds?.has(item.id))}
-            onOpen={onOpen}
-            onOpenActions={onOpenActions}
-            onToggleSelect={onToggleSelect}
-          />
-        ))}
-      </div>
+    <div ref={rootRef} className="px-3 pt-3 pb-28">
+      {virtualReady ? (
+        <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
+          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+            const start = virtualRow.index * columns;
+            return (
+              <div
+                key={virtualRow.key}
+                ref={rowVirtualizer.measureElement}
+                data-index={virtualRow.index}
+                data-testid="file-grid-row"
+                className="absolute inset-x-0 top-0 grid grid-cols-3 gap-2.5 px-0"
+                style={{ transform: `translateY(${virtualRow.start}px)` }}
+              >
+                {items.slice(start, start + columns).map((item, offset) => renderCard(item, start + offset))}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div data-testid="file-grid-cols" className="grid grid-cols-3 gap-2.5 auto-rows-fr">
+          {items.map((item, index) => renderCard(item, index))}
+        </div>
+      )}
       {hasMore && (
         <div ref={sentinelRef} className="flex justify-center py-4">
           {loadingMore && <Skeleton className="h-8 w-28 rounded-full" />}

@@ -26,11 +26,14 @@ interface FileCardProps {
   showCategories?: boolean;
   showExtension?: boolean;
   aspect?: string;
+  thumbSize?: number;
+  priority?: boolean;
   selecting?: boolean;
   selected?: boolean;
   onOpen: (item: FileItem) => void;
   onOpenActions: (item: FileItem) => void;
   onToggleSelect?: (id: number) => void;
+  onIntent?: (id: number) => void;
 }
 
 export function FileTypeIcon({ item, size = 30 }: { item: FileItem; size?: number }) {
@@ -93,11 +96,14 @@ export const FileCard = memo(function FileCard({
   showCategories = true,
   showExtension = false,
   aspect = '4:3',
+  thumbSize = 400,
+  priority = false,
   selecting = false,
   selected = false,
   onOpen,
   onOpenActions,
   onToggleSelect,
+  onIntent,
 }: FileCardProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const longPressTimer = useRef<number | null>(null);
@@ -150,6 +156,7 @@ export const FileCard = memo(function FileCard({
       onPointerDown={() => {
         longPressed.current = false;
         clearTimer();
+        if (item.type === 'dir') onIntent?.(item.id);
         longPressTimer.current = window.setTimeout(() => {
           longPressed.current = true;
           onOpenActions(item);
@@ -192,9 +199,10 @@ export const FileCard = memo(function FileCard({
         ) : shouldAttemptThumb && !imgErr ? (
           <img
             ref={imgRef}
-            src={thumbUrl(item.id, isImage, inTrash)}
+            src={thumbUrl(item.id, isImage, inTrash, thumbSize)}
             alt={item.name}
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
             decoding="async"
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgErr(true)}

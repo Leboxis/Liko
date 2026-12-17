@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   IconCheck,
   IconClock,
@@ -29,10 +30,12 @@ interface FileListProps {
   selectedIds?: Set<number>;
   emptyLabel?: string;
   emptyKind?: 'drive' | 'favorites' | 'trash' | 'recents' | 'search';
+  thumbSize?: number;
   onOpen: (item: FileItem) => void;
   onOpenActions: (item: FileItem) => void;
   onToggleSelect?: (id: number) => void;
   onEndReached?: () => void;
+  onPrefetch?: (id: number) => void;
   onRefresh?: () => void;
 }
 
@@ -49,13 +52,18 @@ export const FileList = memo(function FileList({
   selectedIds,
   emptyLabel = 'Aucun élément ici',
   emptyKind = 'drive',
+  thumbSize = 200,
   onOpen,
   onOpenActions,
   onToggleSelect,
   onEndReached,
+  onPrefetch,
   onRefresh,
 }: FileListProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [scrollParent, setScrollParent] = useState<HTMLElement | null>(null);
+  const [virtualReady, setVirtualReady] = useState(false);
   const categoryMap = useMemo(
     () => new Map(categories.map((c) => [c.id, c])),
     [categories],
@@ -73,6 +81,121 @@ export const FileList = memo(function FileList({
     obs.observe(sentinelRef.current);
     return () => obs.disconnect();
   }, [hasMore, onEndReached, items.length]);
+
+  useEffect(() => {
+    const parent = rootRef.current?.closest('.scroll-contain');
+    if (!(parent instanceof HTMLElement)) return;
+    setScrollParent(parent);
+    setVirtualReady(parent.clientHeight > 0);
+  }, []);
+
+  const rowVirtualizer = useVirtualizer({
+    count: virtualReady ? items.length : 0,
+    getScrollElement: () => scrollParent,
+    estimateSize: () => 68,
+    overscan: 6,
+  });
+
+  const renderRow = (item: FileItem) => {
+      const isDir = item.type === 'dir';
+      const kind = classifyPreview(item.name, item.mime_type);
+      const hasThumb = !isDir && (item.has_thumbnail || kind === 'image' || kind === 'video');
+      const itemCats = showCategories
+        ? (item.categories ?? [])
+            .map((ref) => (ref.category_id != null ? categoryMap.get(ref.category_id) : undefined))
+            .filter((c): c is Category => Boolean(c))
+            .slice(0, 2)
+        : [];
+
+      const isSelected = Boolean(selectedIds?.has(item.id));
+      return (
+        <div
+          key={item.id}
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            if (selecting && onToggleSelect) onToggleSelect(item.id);
+            else onOpen(item);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (selecting && onToggleSelect) onToggleSelect(item.id);
+              else onOpen(item);
+            }
+          }}
+          className={`liko-list-row flex min-h-[60px] min-w-0 items-center gap-3 rounded-[14px] border bg-surface px-2.5 py-2 active:scale-[0.985] transition-transform cursor-pointer ${
+            isSelected ? 'border-[var(--user-accent)] bg-surface-active' : 'border-border-subtle'
+          }`}
+        >
+          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-tray">
+            {hasThumb ? (
+              <img
+                src={thumbUrl(item.id, kind === 'image', inTrash, thumbSize)}
+                alt={item.name}
+                loading="lazy"
+                decoding="async"
+                className="size-full object-cover"
+              />
+            ) : (
+              <FileTypeIcon item={item} size={22} />
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-[14px] font-medium text-ink">{item.name}</span>
+              {item.is_favorite && (
+                <IconStarFilled size={12} className="shrink-0 text-[#FBBF24]" />
+              )}
+            </div>
+            <div className="flex items-center gap-2 min-w-0">
+              {showSize && !isDir && (
+                <span className="text-[12px] text-ink-secondary tabular-data">
+                  {formatBytes(item.size)}
+                </span>
+              )}
+              {itemCats.map((c) => (
+                <span
+                  key={c.id}
+                  className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium bg-tray text-ink-secondary truncate max-w-[90px]"
+                >
+                  <span
+                    className="size-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: c.color || 'var(--accent-blue)' }}
+                  />
+                  <span className="truncate">{c.name}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {selecting ? (
+            <span
+              className={`flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                isSelected
+                  ? 'border-transparent bg-[var(--user-accent)] text-white'
+                  : 'border-border-default bg-tray text-transparent'
+              }`}
+            >
+              <IconCheck size={14} stroke={2.5} />
+            </span>
+          ) : (
+            <button
+              type="button"
+              aria-label={`Actions pour ${item.name}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenActions(item);
+              }}
+              className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-secondary active:bg-surface-hover cursor-pointer"
+            >
+              <IconDotsVertical size={18} />
+            </button>
+          )}
+        </div>
+      );
+  };
 
   if (loading && items.length === 0) {
     return (
@@ -111,108 +234,35 @@ export const FileList = memo(function FileList({
     );
   }
 
-  return (
-    <div className="flex flex-col gap-1.5 px-3 pt-3 pb-28">
-      {items.map((item) => {
-        const isDir = item.type === 'dir';
-        const kind = classifyPreview(item.name, item.mime_type);
-        const hasThumb = !isDir && (item.has_thumbnail || kind === 'image' || kind === 'video');
-        const itemCats = showCategories
-          ? (item.categories ?? [])
-              .map((ref) => (ref.category_id != null ? categoryMap.get(ref.category_id) : undefined))
-              .filter((c): c is Category => Boolean(c))
-              .slice(0, 2)
-          : [];
-
-        const isSelected = Boolean(selectedIds?.has(item.id));
-        return (
-          <div
-            key={item.id}
-            role="button"
-            tabIndex={0}
-            onClick={() => {
-              if (selecting && onToggleSelect) onToggleSelect(item.id);
-              else onOpen(item);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                if (selecting && onToggleSelect) onToggleSelect(item.id);
-                else onOpen(item);
-              }
-            }}
-            className={`liko-list-row flex min-h-[60px] min-w-0 items-center gap-3 rounded-[14px] border bg-surface px-2.5 py-2 active:scale-[0.985] transition-transform cursor-pointer ${
-              isSelected ? 'border-[var(--user-accent)] bg-surface-active' : 'border-border-subtle'
-            }`}
-          >
-            <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-tray">
-              {hasThumb ? (
-                <img
-                  src={thumbUrl(item.id, kind === 'image', inTrash)}
-                  alt={item.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="size-full object-cover"
-                />
-              ) : (
-                <FileTypeIcon item={item} size={22} />
-              )}
+  if (virtualReady) {
+    return (
+      <div ref={rootRef} className="px-3 pt-3 pb-28">
+        <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
+          {rowVirtualizer.getVirtualItems().map((virtualRow) => (
+            <div
+              key={virtualRow.key}
+              ref={rowVirtualizer.measureElement}
+              data-index={virtualRow.index}
+              data-testid="file-list-row"
+              className="absolute inset-x-0 top-0"
+              style={{ transform: `translateY(${virtualRow.start}px)` }}
+            >
+              {renderRow(items[virtualRow.index])}
             </div>
-
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-[14px] font-medium text-ink">{item.name}</span>
-                {item.is_favorite && (
-                  <IconStarFilled size={12} className="shrink-0 text-[#FBBF24]" />
-                )}
-              </div>
-              <div className="flex items-center gap-2 min-w-0">
-                {showSize && !isDir && (
-                  <span className="text-[12px] text-ink-secondary tabular-data">
-                    {formatBytes(item.size)}
-                  </span>
-                )}
-                {itemCats.map((c) => (
-                  <span
-                    key={c.id}
-                    className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium bg-tray text-ink-secondary truncate max-w-[90px]"
-                  >
-                    <span
-                      className="size-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: c.color || 'var(--accent-blue)' }}
-                    />
-                    <span className="truncate">{c.name}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {selecting ? (
-              <span
-                className={`flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                  isSelected
-                    ? 'border-transparent bg-[var(--user-accent)] text-white'
-                    : 'border-border-default bg-tray text-transparent'
-                }`}
-              >
-                <IconCheck size={14} stroke={2.5} />
-              </span>
-            ) : (
-              <button
-                type="button"
-                aria-label={`Actions pour ${item.name}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenActions(item);
-                }}
-                className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-secondary active:bg-surface-hover cursor-pointer"
-              >
-                <IconDotsVertical size={18} />
-              </button>
-            )}
+          ))}
+        </div>
+        {hasMore && (
+          <div ref={sentinelRef} className="flex justify-center py-4">
+            {loadingMore && <Skeleton className="h-8 w-28 rounded-full" />}
           </div>
-        );
-      })}
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="flex flex-col gap-1.5 px-3 pt-3 pb-28">
+      {items.map((item) => renderRow(item))}
       {hasMore && (
         <div ref={sentinelRef} className="flex justify-center py-4">
           {loadingMore && <Skeleton className="h-8 w-28 rounded-full" />}

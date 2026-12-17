@@ -23,6 +23,7 @@ import {
   memoryViewCache,
   patchMemoryCacheFiles,
   runSessionResetHooks,
+  sameFileList,
   sortItems,
   specialCacheKey,
   VIEW_CACHE_TTL_MS,
@@ -590,9 +591,8 @@ export const useDriveStore = create<DriveState>((set, get) => ({
       localFilter: '',
     });
     if (isFresh && cached) {
-      for (const sub of cached.files.filter((f) => f.type === 'dir').slice(0, 2)) {
-        get().prefetchFolder(sub.id);
-      }
+      const firstDir = cached.files.find((f) => f.type === 'dir');
+      if (firstDir) get().prefetchFolder(firstDir.id);
       return;
     }
     try {
@@ -620,9 +620,8 @@ export const useDriveStore = create<DriveState>((set, get) => ({
           loading: false,
           error: null,
         });
-        for (const sub of files.filter((f) => f.type === 'dir').slice(0, 2)) {
-          get().prefetchFolder(sub.id);
-        }
+        const nextDir = files.find((f) => f.type === 'dir');
+        if (nextDir) get().prefetchFolder(nextDir.id);
       }
     } catch (e) {
       if (reqSeq !== viewRequestSeq) return;
@@ -1557,16 +1556,19 @@ export const useDriveStore = create<DriveState>((set, get) => ({
     }));
   },
 
-  applyCachedFolder: (dirId, files, expectedSort) => {
+  applyCachedFolder: (dirId, files, expectedSort, page) => {
     const latest = get();
     const sortBy = expectedSort?.sortBy ?? latest.sortBy;
     const sortDir = expectedSort?.sortDir ?? latest.sortDir;
+    const cursor = page?.cursor ?? null;
+    const hasMore = page?.hasMore ?? false;
+    const total = hasMore ? null : files.length;
     cacheView(`folder:${dirId}:${sortBy}:${sortDir}`, {
       files,
-      cursor: null,
-      hasMore: false,
-      totalCount: files.length,
-      totalComplete: true,
+      cursor,
+      hasMore,
+      totalCount: total,
+      totalComplete: !hasMore,
     });
     if (
       latest.view === 'drive' &&
@@ -1574,12 +1576,22 @@ export const useDriveStore = create<DriveState>((set, get) => ({
       latest.sortBy === sortBy &&
       latest.sortDir === sortDir
     ) {
+      const unchanged = sameFileList(latest.items, files);
+      if (
+        unchanged &&
+        latest.hasMore === hasMore &&
+        latest.nextCursor === cursor &&
+        latest.loading === false &&
+        latest.error === null
+      ) {
+        return;
+      }
       set({
-        items: files,
-        hasMore: false,
-        nextCursor: null,
-        totalCount: files.length,
-        totalCountComplete: true,
+        items: unchanged ? latest.items : files,
+        hasMore,
+        nextCursor: cursor,
+        totalCount: total ?? latest.totalCount,
+        totalCountComplete: !hasMore,
         loading: false,
         error: null,
       });

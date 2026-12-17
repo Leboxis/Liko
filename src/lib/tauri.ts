@@ -381,18 +381,24 @@ export const api = {
   getStorageAnalytics: () => invoke<StorageAnalytics>('get_storage_analytics'),
 };
 
-export function thumbUrl(fileId: number, isImage = false, inTrash = false): string {
+export function thumbUrl(
+  fileId: number,
+  isImage = false,
+  inTrash = false,
+  size = 400,
+): string {
   // Windows WebView2 intercepts Tauri v2 custom URI schemes via http://<scheme>.localhost/
   // On iOS/macOS WKWebView, only the custom scheme form kdrive-thumb://localhost is intercepted.
-  // 400px covers 200px cards on 2x displays without downloading oversized previews.
+  // The API caps thumbnails at 400px, so smaller views ask for less.
   const platform = import.meta.env.TAURI_ENV_PLATFORM ?? '';
   const base = ['ios', 'macos', 'linux', 'android'].includes(platform)
     ? 'kdrive-thumb://localhost'
     : 'http://kdrive-thumb.localhost';
+  const dim = Math.max(32, Math.min(400, Math.round(size)));
   if (inTrash) {
-    return `${base}/${fileId}?w=400&h=400&trash=1`;
+    return `${base}/${fileId}?w=${dim}&h=${dim}&trash=1`;
   }
   return isImage
-    ? `${base}/${fileId}?w=400&h=400&hd=1`
-    : `${base}/${fileId}?w=400&h=400`;
+    ? `${base}/${fileId}?w=${dim}&h=${dim}&hd=1`
+    : `${base}/${fileId}?w=${dim}&h=${dim}`;
 }

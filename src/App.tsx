@@ -25,6 +25,7 @@ import { ProfileView, type ProfileSubView } from '@/components/ProfileView';
 import { SearchSheet } from '@/components/SearchSheet';
 import { SettingsView } from '@/components/SettingsView';
 import { TokenOnboardingModal } from '@/components/TokenOnboardingModal';
+import { createTransferAggregator } from '@/lib/transferAggregator';
 import { TransferPill } from '@/components/TransferPill';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -118,7 +119,11 @@ export default function App() {
   const resolveVisibleVideoOrientations = useDriveStore((s) => s.resolveVisibleVideoOrientations);
   const fetchVideoMetadata = useDriveStore((s) => s.fetchVideoMetadata);
   const startOptimisticTransfer = useDriveStore((s) => s.startOptimisticTransfer);
-  const handleTransferEvent = useDriveStore((s) => s.handleTransferEvent);
+  const dispatchTransferEvent = useDriveStore((s) => s.handleTransferEvent);
+  const handleTransferEvent = useMemo(
+    () => createTransferAggregator(dispatchTransferEvent),
+    [dispatchTransferEvent],
+  );
 
   const rawRefreshRate = usePrefsStore((s) => s.prefs.refresh_rate);
   const showSize = usePrefsStore((s) => s.prefs.show_size);
@@ -207,7 +212,10 @@ export default function App() {
               if (page?.files) {
                 useDriveStore
                   .getState()
-                  .applyCachedFolder(curDir, page.files, { sortBy: st.sortBy, sortDir: st.sortDir });
+                  .applyCachedFolder(curDir, page.files, {
+                    sortBy: st.sortBy,
+                    sortDir: st.sortDir,
+                  }, { cursor: page.cursor ?? null, hasMore: Boolean(page.has_more) });
               }
             })
             .catch(() => {});
@@ -304,6 +312,11 @@ export default function App() {
   const handleRefresh = useCallback(() => {
     void refreshCurrent();
   }, [refreshCurrent]);
+  const prefetchFolder = useDriveStore((s) => s.prefetchFolder);
+  const handlePrefetchFolder = useCallback(
+    (id: number) => prefetchFolder(id),
+    [prefetchFolder],
+  );
   const handleToggleSelectMode = useCallback(() => {
     setSelectMode((prev) => {
       if (prev) clearSelection();
@@ -563,6 +576,7 @@ export default function App() {
         onOpenActions={setActionItem}
         onToggleSelect={toggleSelect}
         onEndReached={handleEndReached}
+        onPrefetch={handlePrefetchFolder}
         onRefresh={handleRefresh}
       />
     ) : (
@@ -583,6 +597,7 @@ export default function App() {
         onOpenActions={setActionItem}
         onToggleSelect={toggleSelect}
         onEndReached={handleEndReached}
+        onPrefetch={handlePrefetchFolder}
         onRefresh={handleRefresh}
       />
     );

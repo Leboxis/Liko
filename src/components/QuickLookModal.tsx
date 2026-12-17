@@ -14,7 +14,7 @@ import {
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { classifyPreview, formatBytes } from '@/lib/format';
-import { api, type FileItem, type QuickLookInfo } from '@/lib/tauri';
+import { api, thumbUrl, type FileItem, type QuickLookInfo } from '@/lib/tauri';
 import { VideoPlayer } from './VideoPlayer';
 
 interface QuickLookModalProps {
@@ -133,6 +133,7 @@ export function QuickLookModal({
         ) : (
           <VideoPlayer
             src={info?.media_url || ''}
+            poster={thumbUrl(item.id, false)}
             title={item.name}
             mimeType={item.mime_type}
             isFavorite={Boolean(item.is_favorite)}
@@ -220,7 +221,7 @@ export function QuickLookModal({
           <IconLoader2 size={28} className="animate-spin text-white/70" />
         ) : kind === 'image' && info ? (
           <img
-            src={info.media_url}
+            src={info.preview_url || info.media_url}
             alt={item.name}
             onDoubleClick={() => setZoomed((z) => !z)}
             className={`max-h-full max-w-full object-contain transition-transform duration-200 ${

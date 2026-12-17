@@ -210,6 +210,7 @@ export interface DriveState {
     dirId: number,
     files: FileItem[],
     expectedSort?: { sortBy: SortField; sortDir: 'asc' | 'desc' },
+    page?: { cursor: string | null; hasMore: boolean },
   ) => void;
   applyCachedSpecialView: (key: string, page: PagedFiles) => void;
   applyViewTotal: (summary: ViewTotalSummary) => void;
