@@ -12,7 +12,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio_util::io::ReaderStream;
@@ -106,6 +106,8 @@ fn is_media_file(item: &FileItem) -> bool {
     )
 }
 
+/// Documented maximum for `limit` on every listing endpoint.
+const PAGE_LIMIT: u32 = 1000;
 const MAX_VIEW_INDEX_ENTRIES: usize = 32;
 const VIEW_INDEX_CACHE_TTL: Duration = Duration::from_secs(300);
 const MAX_VIEW_INDEX_PAGES: usize = 15;
@@ -175,7 +177,6 @@ pub struct KDriveClient {
     http: Client,
     http_noredirect: Client,
     token: RwLock<Option<String>>,
-    preferred_page_limit: AtomicU32,
     view_index_gen: std::sync::atomic::AtomicU64,
     view_index_cache: std::sync::Mutex<HashMap<String, (Instant, bool, Arc<Vec<FileItem>>)>>,
     inflight_view_index: std::sync::Mutex<HashMap<String, InflightIndexRx>>,
@@ -193,7 +194,7 @@ impl KDriveClient {
             .user_agent("Orvian/0.1")
             .gzip(true)
             .brotli(true)
-            .pool_max_idle_per_host(12)
+            .pool_max_idle_per_host(24)
             .tcp_keepalive(Duration::from_secs(30))
             .http2_keep_alive_interval(Duration::from_secs(30))
             .connect_timeout(Duration::from_secs(15))
@@ -214,7 +215,6 @@ impl KDriveClient {
             http,
             http_noredirect,
             token: RwLock::new(token),
-            preferred_page_limit: AtomicU32::new(1000),
             view_index_gen: std::sync::atomic::AtomicU64::new(0),
             view_index_cache: std::sync::Mutex::new(HashMap::new()),
             inflight_view_index: std::sync::Mutex::new(HashMap::new()),
@@ -258,9 +258,20 @@ impl KDriveClient {
         let mut attempt = 0u32;
         loop {
             let req = build()?;
+            #[cfg(debug_assertions)]
+            let started = Instant::now();
             match req.send().await {
                 Ok(resp) => {
                     let status = resp.status().as_u16();
+                    #[cfg(debug_assertions)]
+                    eprintln!(
+                        "[kdrive] {} {} -> {} ({} ms, attempt {})",
+                        resp.url().path(),
+                        resp.url().query().unwrap_or(""),
+                        status,
+                        started.elapsed().as_millis(),
+                        attempt + 1
+                    );
                     if matches!(status, 429 | 502 | 503 | 504) && attempt < MAX_RETRIES {
                         let retry_after = resp
                             .headers()
@@ -419,7 +430,7 @@ impl KDriveClient {
         order_by: &str,
         order_dir: &str,
     ) -> Result<PagedFiles, AppError> {
-        let mut active_limit = limit.min(self.preferred_page_limit.load(Ordering::Relaxed));
+        let mut active_limit = limit.min(PAGE_LIMIT);
         loop {
             let resp = self
                 .send_with_retry(|| {
@@ -431,6 +442,7 @@ impl KDriveClient {
                         .query(&[
                             ("with", FILE_WITH_FIELDS),
                             ("limit", &active_limit.to_string()),
+                            ("depth", "child"),
                         ]);
                     if !order_by.is_empty() && order_by != "default" {
                         req = apply_order(req, Some(order_by), Some(order_dir));
@@ -449,7 +461,6 @@ impl KDriveClient {
                 Err(AppError::Api {
                     status: 400 | 422, ..
                 }) if active_limit > 200 => {
-                    self.preferred_page_limit.store(200, Ordering::Relaxed);
                     active_limit = 200;
                 }
                 Err(e) => return Err(e),
@@ -973,7 +984,6 @@ impl KDriveClient {
                 Err(AppError::Api {
                     status: 400 | 422, ..
                 }) if active_limit > 200 => {
-                    self.preferred_page_limit.store(200, Ordering::Relaxed);
                     active_limit = 200;
                 }
                 Err(e) => return Err(e),
@@ -1374,7 +1384,7 @@ impl KDriveClient {
         };
 
         let start_gen = self.view_index_gen.load(Ordering::Acquire);
-        let initial_limit = self.preferred_page_limit.load(Ordering::Relaxed);
+        let initial_limit = PAGE_LIMIT;
         let fetch_res = match self
             .fetch_view_index_pages(q, seed.clone(), initial_limit)
             .await
@@ -1382,10 +1392,7 @@ impl KDriveClient {
             Ok(res) => Ok(res),
             Err(AppError::Api {
                 status: 400 | 422, ..
-            }) if initial_limit > 200 => {
-                self.preferred_page_limit.store(200, Ordering::Relaxed);
-                self.fetch_view_index_pages(q, seed, 200).await
-            }
+            }) if initial_limit > 200 => self.fetch_view_index_pages(q, seed, 200).await,
             Err(e) => Err(e),
         };
 

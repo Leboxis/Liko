@@ -58,6 +58,24 @@ pub fn run() {
                     }
                     return;
                 }
+                let etag = format!("\"{fid}-{w}-{h}-{hd}-{trash}\"");
+                let cached_match = req
+                    .headers()
+                    .get("if-none-match")
+                    .and_then(|v| v.to_str().ok())
+                    .map(|v| v.trim() == "*" || v.contains(&etag))
+                    .unwrap_or(false);
+                if cached_match {
+                    if let Ok(resp) = tauri::http::Response::builder()
+                        .status(304)
+                        .header("ETag", etag.as_str())
+                        .header("Cache-Control", "public, max-age=86400")
+                        .body(Vec::new())
+                    {
+                        responder.respond(resp);
+                    }
+                    return;
+                }
                 match state.thumbs.get_or_fetch_ex(fid, w, h, hd, trash).await {
                     Ok((bytes, ct)) => {
                         let safe_ct = if ct.bytes().all(|b| (0x20..=0x7e).contains(&b)) {
@@ -73,6 +91,7 @@ pub fn run() {
                             .status(200)
                             .header("Content-Type", safe_ct)
                             .header("Access-Control-Allow-Origin", cors)
+                            .header("ETag", etag.as_str())
                             .header("Cache-Control", "public, max-age=86400")
                             .body(bytes.to_vec())
                         {
@@ -192,6 +211,21 @@ pub fn run() {
                 }
                 if is_head {
                     respond(builder.body(Vec::new()));
+                    return;
+                }
+                const MAX_BUFFERED_MEDIA: u64 = 256 * 1024 * 1024;
+                let announced = upstream
+                    .headers()
+                    .get("content-length")
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(|v| v.parse::<u64>().ok())
+                    .unwrap_or(0);
+                if announced > MAX_BUFFERED_MEDIA {
+                    respond(
+                        tauri::http::Response::builder()
+                            .status(502)
+                            .body(Vec::new()),
+                    );
                     return;
                 }
                 match upstream.bytes().await {

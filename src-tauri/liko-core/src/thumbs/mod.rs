@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use tokio::sync::{watch, Semaphore};
 
-const L1_MAX_BYTES: usize = 64 * 1024 * 1024;
+const L1_MAX_BYTES: usize = 128 * 1024 * 1024;
 const L1_MAX_ENTRIES: usize = 2048;
 const NEGATIVE_ENTRIES: usize = 4096;
 
@@ -60,7 +60,7 @@ impl RamCache {
     }
 }
 
-const NEGATIVE_TTL: std::time::Duration = std::time::Duration::from_secs(60);
+const NEGATIVE_TTL: std::time::Duration = std::time::Duration::from_secs(600);
 
 pub struct ThumbCache {
     disk_dir: PathBuf,
@@ -286,7 +286,7 @@ impl ThumbCache {
         } else if hd_image {
             match self
                 .client
-                .fetch_hd_preview_image(file_id, width.max(400), height.max(400), 85)
+                .fetch_hd_preview_image(file_id, width.clamp(400, 2048), height.clamp(400, 2048), 85)
                 .await
             {
                 Ok(v) => v,

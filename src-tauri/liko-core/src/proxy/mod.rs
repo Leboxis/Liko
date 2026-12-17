@@ -9,8 +9,12 @@ use axum::routing::get;
 use axum::Router;
 use rand::Rng;
 use serde::Deserialize;
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use tokio::net::TcpListener;
+
+const SIGNED_URL_TTL: Duration = Duration::from_secs(600);
 
 #[derive(Clone)]
 struct ProxyState {
@@ -101,6 +105,7 @@ pub struct MediaProxy {
     port: u16,
     nonce: String,
     client: Arc<KDriveClient>,
+    signed_urls: Mutex<HashMap<(u64, String), (Instant, String)>>,
 }
 
 impl MediaProxy {
@@ -134,7 +139,15 @@ impl MediaProxy {
             port,
             nonce,
             client,
+            signed_urls: Mutex::new(HashMap::new()),
         })
+    }
+
+    /// Drops every cached signed URL, e.g. after a token change.
+    pub fn clear_signed_urls(&self) {
+        if let Ok(mut guard) = self.signed_urls.lock() {
+            guard.clear();
+        }
     }
 
     pub fn url_for_file(&self, file_id: u64, mode: &str) -> String {
@@ -153,6 +166,23 @@ impl MediaProxy {
     }
 
     pub async fn direct_url_for_file(&self, file_id: u64, mode: &str) -> Result<String, AppError> {
+        let cache_key = (file_id, mode.to_string());
+        if let Ok(mut guard) = self.signed_urls.lock() {
+            if let Some((at, url)) = guard.get(&cache_key) {
+                if at.elapsed() < SIGNED_URL_TTL {
+                    return Ok(url.clone());
+                }
+            }
+            guard.remove(&cache_key);
+        }
+        let resolved = self.fetch_signed_url(file_id, mode).await?;
+        if let Ok(mut guard) = self.signed_urls.lock() {
+            guard.insert(cache_key, (Instant::now(), resolved.clone()));
+        }
+        Ok(resolved)
+    }
+
+    async fn fetch_signed_url(&self, file_id: u64, mode: &str) -> Result<String, AppError> {
         let token = self.client.token().ok_or(AppError::AuthRequired)?;
         let url = match mode {
             "preview" => format!(
