@@ -383,11 +383,16 @@ export const api = {
 
 export function thumbUrl(fileId: number, isImage = false, inTrash = false): string {
   // Windows WebView2 intercepts Tauri v2 custom URI schemes via http://<scheme>.localhost/
+  // On iOS/macOS WKWebView, only the custom scheme form kdrive-thumb://localhost is intercepted.
   // 400px covers 200px cards on 2x displays without downloading oversized previews.
+  const platform = import.meta.env.TAURI_ENV_PLATFORM ?? '';
+  const base = ['ios', 'macos', 'linux', 'android'].includes(platform)
+    ? 'kdrive-thumb://localhost'
+    : 'http://kdrive-thumb.localhost';
   if (inTrash) {
-    return `http://kdrive-thumb.localhost/${fileId}?w=400&h=400&trash=1`;
+    return `${base}/${fileId}?w=400&h=400&trash=1`;
   }
   return isImage
-    ? `http://kdrive-thumb.localhost/${fileId}?w=400&h=400&hd=1`
-    : `http://kdrive-thumb.localhost/${fileId}?w=400&h=400`;
+    ? `${base}/${fileId}?w=400&h=400&hd=1`
+    : `${base}/${fileId}?w=400&h=400`;
 }

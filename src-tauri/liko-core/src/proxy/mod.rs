@@ -100,6 +100,7 @@ pub struct VideoMeta {
 pub struct MediaProxy {
     port: u16,
     nonce: String,
+    client: Arc<KDriveClient>,
 }
 
 impl MediaProxy {
@@ -117,7 +118,7 @@ impl MediaProxy {
             .port();
 
         let state = ProxyState {
-            client,
+            client: client.clone(),
             nonce: nonce.clone(),
         };
 
@@ -129,7 +130,11 @@ impl MediaProxy {
             let _ = axum::serve(listener, app).await;
         });
 
-        Ok(Self { port, nonce })
+        Ok(Self {
+            port,
+            nonce,
+            client,
+        })
     }
 
     pub fn url_for_file(&self, file_id: u64, mode: &str) -> String {
@@ -145,6 +150,64 @@ impl MediaProxy {
                 self.port, file_id, self.nonce, mode
             )
         }
+    }
+
+    pub async fn direct_url_for_file(&self, file_id: u64, mode: &str) -> Result<String, AppError> {
+        let token = self
+            .client
+            .token()
+            .ok_or(AppError::AuthRequired)?;
+        let mut url = match mode {
+            "preview" => format!(
+                "{}/3/drive/{}/files/{}/preview",
+                self.client.base_url(),
+                DRIVE_ID,
+                file_id
+            ),
+            _ => format!(
+                "{}/3/drive/{}/files/{}/download",
+                self.client.base_url(),
+                DRIVE_ID,
+                file_id
+            ),
+        };
+        let mut auth = true;
+        for _ in 0..5 {
+            let mut req = self.client.http_noredirect().get(&url);
+            if auth {
+                req = req.bearer_auth(&token);
+            }
+            let resp = req.send().await.map_err(AppError::from)?;
+            if resp.status().is_redirection() {
+                let next = resp
+                    .headers()
+                    .get("location")
+                    .and_then(|v| v.to_str().ok())
+                    .map(|s| s.to_string());
+                match next {
+                    Some(location) => {
+                        if location.starts_with('/') {
+                            let base = reqwest::Url::parse(&url)
+                                .and_then(|u| u.join(&location))
+                                .map_err(|e| AppError::InvalidInput(e.to_string()))?;
+                            url = base.to_string();
+                        } else {
+                            url = location;
+                        }
+                        auth = false;
+                    }
+                    None => return Err(AppError::InvalidInput("redirect without location".into())),
+                }
+                continue;
+            }
+            if resp.status().is_success() && !auth {
+                return Ok(url);
+            }
+            return Err(AppError::InvalidInput(format!(
+                "no signed URL for file {file_id} (mode {mode})"
+            )));
+        }
+        Err(AppError::InvalidInput("too many redirects".into()))
     }
 
     pub async fn probe_video_meta(&self, _file_id: u64) -> Option<VideoMeta> {

@@ -156,6 +156,7 @@ type InflightIndexRx =
 pub struct KDriveClient {
     base_url: String,
     http: Client,
+    http_noredirect: Client,
     token: RwLock<Option<String>>,
     preferred_page_limit: AtomicU32,
     view_index_gen: std::sync::atomic::AtomicU64,
@@ -183,9 +184,18 @@ impl KDriveClient {
             // while long but active uploads/downloads keep streaming.
             .read_timeout(Duration::from_secs(60))
             .build()?;
+        let http_noredirect = Client::builder()
+            .user_agent("Orvian/0.1")
+            .gzip(true)
+            .brotli(true)
+            .connect_timeout(Duration::from_secs(15))
+            .read_timeout(Duration::from_secs(60))
+            .redirect(reqwest::redirect::Policy::none())
+            .build()?;
         Ok(Self {
             base_url: base_url.trim_end_matches('/').to_string(),
             http,
+            http_noredirect,
             token: RwLock::new(token),
             preferred_page_limit: AtomicU32::new(1000),
             view_index_gen: std::sync::atomic::AtomicU64::new(0),
@@ -211,6 +221,10 @@ impl KDriveClient {
 
     pub fn http(&self) -> &Client {
         &self.http
+    }
+
+    pub fn http_noredirect(&self) -> &Client {
+        &self.http_noredirect
     }
 
     pub fn authed(&self, method: Method, path: &str) -> Result<RequestBuilder, AppError> {

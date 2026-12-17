@@ -833,6 +833,21 @@ pub async fn get_quicklook_info(
     state: State<'_, AppState>,
     file_id: u64,
 ) -> Result<QuickLookInfo, AppError> {
+    #[cfg(target_os = "ios")]
+    {
+        if let Ok(media_url) = state.proxy.direct_url_for_file(file_id, "download").await {
+            let preview_url = state
+                .proxy
+                .direct_url_for_file(file_id, "preview")
+                .await
+                .unwrap_or_else(|_| state.proxy.url_for_file(file_id, "preview"));
+            return Ok(QuickLookInfo {
+                preview_url,
+                media_url,
+                transcode_url: String::new(),
+            });
+        }
+    }
     Ok(QuickLookInfo {
         preview_url: state.proxy.url_for_file(file_id, "preview"),
         media_url: state.proxy.url_for_file(file_id, "download"),
