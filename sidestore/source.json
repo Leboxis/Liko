@@ -1,26 +1,23 @@
 {
-  "name": "Liko — Personal kDrive",
+  "name": "Liko",
   "identifier": "com.liko.kdrive.source",
-  "subtitle": "Client personnel Infomaniak kDrive 120Hz (iOS 26+)",
-  "description": "Source personnelle pour installer et mettre à jour Liko dans SideStore et LiveContainer.",
-  "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
-  "headerURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
+  "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/icon.png",
+  "headerURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/icon.png",
   "tintColor": "#FF007A",
   "apps": [
     {
       "name": "Liko",
       "bundleIdentifier": "com.liko.kdrive",
-      "developerName": "Leboxis",
-      "subtitle": "Client kDrive 120Hz",
-      "localizedDescription": "Client personnel Infomaniak kDrive 120Hz pour iOS 26+ avec lecteur vidéo natif customisé, barre Liquid Glass slidable et mode 60Hz.",
-      "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/128x128@2x.png",
+      "developerName": "",
+      "localizedDescription": "",
+      "iconURL": "https://raw.githubusercontent.com/Leboxis/Liko/main/src-tauri/icons/icon.png",
       "tintColor": "#FF007A",
       "category": "utilities",
       "versions": [
         {
           "version": "0.1.17",
           "date": "2026-12-17T14:02:53.218Z",
-          "localizedDescription": "Liko v0.1.17 — Mise à jour automatique.",
+          "localizedDescription": "0.1.17",
           "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.17/Liko-0.1.17.ipa",
           "size": 5334796,
           "minOSVersion": "18.0"
@@ -28,7 +25,7 @@
         {
           "version": "0.1.16",
           "date": "2026-12-17T13:25:31.288Z",
-          "localizedDescription": "Liko v0.1.16 — Mise à jour automatique.",
+          "localizedDescription": "0.1.16",
           "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.16/Liko-0.1.16.ipa",
           "size": 5331598,
           "minOSVersion": "18.0"
@@ -36,65 +33,9 @@
         {
           "version": "0.1.15",
           "date": "2026-12-17T07:59:15.105Z",
-          "localizedDescription": "Liko v0.1.15 — Mise à jour automatique.",
+          "localizedDescription": "0.1.15",
           "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.15/Liko-0.1.15.ipa",
           "size": 5331892,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.14",
-          "date": "2026-12-17T07:13:03.678Z",
-          "localizedDescription": "Liko v0.1.14 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.14/Liko-0.1.14.ipa",
-          "size": 5227873,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.13",
-          "date": "2026-12-17T07:01:46.461Z",
-          "localizedDescription": "Liko v0.1.13 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.13/Liko-0.1.13.ipa",
-          "size": 5227874,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.12",
-          "date": "2026-12-17T06:45:32.564Z",
-          "localizedDescription": "Liko v0.1.12 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.12/Liko-0.1.12.ipa",
-          "size": 5228737,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.11",
-          "date": "2026-12-17T06:34:54.691Z",
-          "localizedDescription": "Liko v0.1.11 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.11/Liko-0.1.11.ipa",
-          "size": 5227563,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.10",
-          "date": "2026-12-17T06:25:19.145Z",
-          "localizedDescription": "Liko v0.1.10 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.10/Liko-0.1.10.ipa",
-          "size": 5227563,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.8",
-          "date": "2026-12-17T05:52:13.632Z",
-          "localizedDescription": "Liko v0.1.8 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.8/Liko-0.1.8.ipa",
-          "size": 5222962,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.7",
-          "date": "2026-12-15T23:36:56.374Z",
-          "localizedDescription": "Liko v0.1.7 — Mise à jour automatique.",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.7/Liko-0.1.7.ipa",
-          "size": 5057863,
           "minOSVersion": "18.0"
         }
       ],

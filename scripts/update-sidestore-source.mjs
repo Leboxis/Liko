@@ -15,12 +15,12 @@ const downloadURL = `https://github.com/Leboxis/Liko/releases/download/v${versio
 const entry = {
   version,
   date: new Date().toISOString(),
-  localizedDescription: `Liko v${version} — Mise à jour automatique.`,
+  localizedDescription: version,
   downloadURL,
   size,
   minOSVersion: '18.0',
 };
 
-app.versions = [entry, ...(app.versions || []).filter((v) => v.version !== version)].slice(0, 10);
+app.versions = [entry, ...(app.versions || []).filter((v) => v.version !== version)].slice(0, 3);
 fs.writeFileSync(sourcePath, `${JSON.stringify(source, null, 2)}\n`, 'utf8');
 console.log(`Updated sidestore/source.json for v${version} (${size} bytes)`);
