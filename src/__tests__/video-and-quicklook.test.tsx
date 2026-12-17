@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { isAppleNativeVideoSupported } from '@/lib/videoSupport';
@@ -25,6 +25,26 @@ describe('Apple native VideoPlayer & format support', () => {
     expect(video?.hasAttribute('controls')).toBe(false);
     expect(screen.getByRole('button', { name: 'Lecture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Vitesse de lecture' })).toBeInTheDocument();
+  });
+
+  it('reports duration and dimensions once the media metadata is loaded', () => {
+    const onMetadata = vi.fn();
+    const { container } = render(
+      <VideoPlayer
+        src="http://127.0.0.1:9999/media/3"
+        title="vacances.mp4"
+        onMetadata={onMetadata}
+      />,
+    );
+    const video = container.querySelector('video');
+    expect(video).toBeInTheDocument();
+    Object.defineProperty(video, 'duration', { configurable: true, value: 12.5 });
+    Object.defineProperty(video, 'videoWidth', { configurable: true, value: 1920 });
+    Object.defineProperty(video, 'videoHeight', { configurable: true, value: 1080 });
+
+    fireEvent.loadedMetadata(video as HTMLVideoElement);
+
+    expect(onMetadata).toHaveBeenCalledWith({ duration: 12.5, width: 1920, height: 1080 });
   });
 
   it('shows clean fallback card for unsupported .mkv files', () => {

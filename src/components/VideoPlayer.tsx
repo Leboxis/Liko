@@ -38,6 +38,7 @@ interface VideoPlayerProps {
   onNext?: () => void;
   hasPrev?: boolean;
   hasNext?: boolean;
+  onMetadata?: (meta: { duration: number; width: number; height: number }) => void;
 }
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.5, 0.75];
@@ -69,6 +70,7 @@ export function VideoPlayer({
   onNext,
   hasPrev = false,
   hasNext = false,
+  onMetadata,
 }: VideoPlayerProps) {
   const refreshRate = normalizeRefreshRate(usePrefsStore((s) => s.prefs.refresh_rate));
   const reduced = useReducedMotion();
@@ -187,11 +189,9 @@ export function VideoPlayer({
     }
 
     lastTapRef.current = { time: now, side };
-    setHudVisible((v) => {
-      const next = !v;
-      if (next && playing) scheduleHide();
-      return next;
-    });
+    const nextHudVisible = !hudVisible;
+    setHudVisible(nextHudVisible);
+    if (nextHudVisible && playing) scheduleHide();
   };
 
   const unsupportedReason = !support.supported ? support.reason : runtimeError;
@@ -244,7 +244,13 @@ export function VideoPlayer({
             onPause={() => setPlaying(false)}
             onLoadedMetadata={(e) => {
               const v = e.currentTarget;
-              setDuration(Number.isFinite(v.duration) ? v.duration : 0);
+              const nextDuration = Number.isFinite(v.duration) ? v.duration : 0;
+              setDuration(nextDuration);
+              onMetadata?.({
+                duration: nextDuration,
+                width: v.videoWidth,
+                height: v.videoHeight,
+              });
             }}
             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
             onError={(e) => {

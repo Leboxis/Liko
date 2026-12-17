@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { classifyPreview, formatBytes } from '@/lib/format';
 import { api, thumbUrl, type FileItem, type QuickLookInfo } from '@/lib/tauri';
+import { useDriveStore } from '@/stores/driveStore';
 import { VideoPlayer } from './VideoPlayer';
 
 interface QuickLookModalProps {
@@ -145,6 +146,18 @@ export function QuickLookModal({
             onNext={goNext}
             hasPrev={hasPrev}
             hasNext={hasNext}
+            onMetadata={(meta) => {
+              const duration = meta.duration > 0 ? meta.duration : null;
+              const width = meta.width > 0 ? meta.width : null;
+              const height = meta.height > 0 ? meta.height : null;
+              if (width == null || height == null) return;
+              useDriveStore.getState().applyVideoMeta(item.id, {
+                duration_secs: duration,
+                width,
+                height,
+              });
+              void api.saveVideoMetadata(item.id, duration, width, height).catch(() => {});
+            }}
           />
         )}
       </div>

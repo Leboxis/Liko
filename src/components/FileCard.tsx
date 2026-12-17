@@ -127,8 +127,9 @@ export const FileCard = memo(function FileCard({
   const resolvedCats: Category[] = [];
   if (showCategories && item.categories?.length) {
     for (const ref of item.categories) {
-      if (ref.category_id == null) continue;
-      const cat = categoryMap.get(ref.category_id);
+      const categoryId = ref.category_id ?? ref.id;
+      if (categoryId == null) continue;
+      const cat = categoryMap.get(categoryId);
       if (cat) {
         resolvedCats.push(cat);
         if (resolvedCats.length >= 2) break;

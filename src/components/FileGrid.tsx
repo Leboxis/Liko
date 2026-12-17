@@ -168,7 +168,7 @@ export const FileGrid = memo(function FileGrid({
                 ref={rowVirtualizer.measureElement}
                 data-index={virtualRow.index}
                 data-testid="file-grid-row"
-                className="absolute inset-x-0 top-0 grid grid-cols-3 gap-2.5 px-0"
+                className="absolute inset-x-0 top-0 grid grid-cols-3 gap-2.5 px-0 pb-2.5"
                 style={{ transform: `translateY(${virtualRow.start}px)` }}
               >
                 {items.slice(start, start + columns).map((item, offset) => renderCard(item, start + offset))}

@@ -67,7 +67,7 @@ export function MobileActionSheet({
   onTrash,
   onRestore,
 }: MobileActionSheetProps) {
-  const assignedIds = new Set((item?.categories ?? []).map((c) => c.category_id));
+  const assignedIds = new Set((item?.categories ?? []).map((c) => c.category_id ?? c.id));
 
   return (
     <Drawer open={item !== null} onOpenChange={(open) => !open && onClose()}>

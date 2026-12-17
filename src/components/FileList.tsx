@@ -102,7 +102,10 @@ export const FileList = memo(function FileList({
       const hasThumb = !isDir && (item.has_thumbnail || kind === 'image' || kind === 'video');
       const itemCats = showCategories
         ? (item.categories ?? [])
-            .map((ref) => (ref.category_id != null ? categoryMap.get(ref.category_id) : undefined))
+            .map((ref) => {
+              const categoryId = ref.category_id ?? ref.id;
+              return categoryId != null ? categoryMap.get(categoryId) : undefined;
+            })
             .filter((c): c is Category => Boolean(c))
             .slice(0, 2)
         : [];
@@ -244,7 +247,7 @@ export const FileList = memo(function FileList({
               ref={rowVirtualizer.measureElement}
               data-index={virtualRow.index}
               data-testid="file-list-row"
-              className="absolute inset-x-0 top-0"
+              className="absolute inset-x-0 top-0 pb-1.5"
               style={{ transform: `translateY(${virtualRow.start}px)` }}
             >
               {renderRow(items[virtualRow.index])}

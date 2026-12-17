@@ -9,7 +9,7 @@ export function TransferPill() {
   const list = Object.values(transfers);
   if (list.length === 0) return null;
 
-  const active = list[list.length - 1];
+  const active = [...list].reverse().find((t) => t.status === 'running') ?? list[list.length - 1];
   const pct =
     active.total > 0 ? Math.min(100, Math.round((active.loaded / active.total) * 100)) : 0;
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FileGrid } from '@/components/FileGrid';
 import { FileList } from '@/components/FileList';
 import { MobileActionSheet } from '@/components/MobileActionSheet';
-import type { FileItem } from '@/lib/tauri';
+import type { Category, FileItem } from '@/lib/tauri';
 
 const LONG_FILE: FileItem = {
   id: 42,
@@ -76,5 +76,49 @@ describe('FileGrid, FileList & MobileActionSheet', () => {
     expect(screen.getByRole('button', { name: 'Retirer des favoris' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Renommer' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mettre à la corbeille' })).toBeInTheDocument();
+  });
+
+  it('resolves category refs that only expose an id', () => {
+    const category: Category = {
+      id: 5,
+      name: 'Clients',
+      color: '#FF007A',
+      is_predefined: false,
+    };
+    const tagged: FileItem = { ...LONG_FILE, id: 43, categories: [{ id: 5 }] };
+
+    render(
+      <FileGrid
+        items={[tagged]}
+        categories={[category]}
+        loading={false}
+        loadingMore={false}
+        hasMore={false}
+        onOpen={vi.fn()}
+        onOpenActions={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Clients')).toBeInTheDocument();
+
+    render(
+      <MobileActionSheet
+        item={tagged}
+        categories={[category]}
+        onClose={vi.fn()}
+        onOpen={vi.fn()}
+        onToggleFavorite={vi.fn()}
+        onToggleCategory={vi.fn()}
+        onRename={vi.fn()}
+        onFolderColor={vi.fn()}
+        onMove={vi.fn()}
+        onCopy={vi.fn()}
+        onDuplicate={vi.fn()}
+        onDownload={vi.fn()}
+        onTrash={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByRole('button', { name: 'Clients' })[0]).toHaveClass(
+      'bg-[var(--user-accent)]/14',
+    );
   });
 });

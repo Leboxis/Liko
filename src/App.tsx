@@ -318,11 +318,9 @@ export default function App() {
     [prefetchFolder],
   );
   const handleToggleSelectMode = useCallback(() => {
-    setSelectMode((prev) => {
-      if (prev) clearSelection();
-      return !prev;
-    });
-  }, [clearSelection]);
+    if (selectMode) clearSelection();
+    setSelectMode(!selectMode);
+  }, [clearSelection, selectMode]);
   const handleRandomMedia = useCallback(() => {
     void openRandomMedia();
   }, [openRandomMedia]);
@@ -916,7 +914,7 @@ export default function App() {
 
       <ConfirmTrashModal
         open={confirmEmptyTrash}
-        count={visibleItems.length}
+        count={trashCount > 0 ? trashCount : visibleItems.length}
         permanent
         onClose={() => setConfirmEmptyTrash(false)}
         onConfirm={async () => {
