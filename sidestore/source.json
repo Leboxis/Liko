@@ -18,6 +18,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.1.11",
+          "date": "2026-12-17T06:34:54.691Z",
+          "localizedDescription": "Liko v0.1.11 — Mise à jour automatique.",
+          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.11/Liko-0.1.11.ipa",
+          "size": 5227563,
+          "minOSVersion": "18.0"
+        },
+        {
           "version": "0.1.10",
           "date": "2026-12-17T06:25:19.145Z",
           "localizedDescription": "Liko v0.1.10 — Mise à jour automatique.",
