@@ -96,6 +96,7 @@ pub async fn auth_save_token(
     let drive = probe.get_drive_info().await?;
     auth::set_token(&trimmed)?;
     state.client.set_token(Some(trimmed));
+    state.proxy.clear_signed_urls();
     invalidate_storage_analytics_cache();
     let _ = state.db.clear_storage_analytics();
     Ok((profile, drive))
@@ -105,6 +106,7 @@ pub async fn auth_save_token(
 pub async fn auth_clear_token(state: State<'_, AppState>) -> Result<(), AppError> {
     auth::delete_token()?;
     state.client.set_token(None);
+    state.proxy.clear_signed_urls();
     invalidate_storage_analytics_cache();
     let _ = state.db.clear_user_data();
     let _ = state.thumbs.clear();
@@ -230,7 +232,11 @@ pub async fn get_cached_folder(
     if files.is_empty() {
         return Ok(None);
     }
-    Ok(Some(PagedFiles::from_page(files, None, false)))
+    let (cursor, has_more) = state
+        .db
+        .get_directory_page(dir_id)?
+        .unwrap_or((None, false));
+    Ok(Some(PagedFiles::from_page(files, cursor, has_more)))
 }
 
 #[tauri::command]
@@ -256,52 +262,66 @@ pub async fn list_folder(
     force_refresh: bool,
 ) -> Result<PagedFiles, AppError> {
     let desc = order_dir.eq_ignore_ascii_case("desc");
+    let key = format!("drive:{dir_id}");
     if !force_refresh {
         let cached = state.db.get_directory_files(dir_id, &order_by, desc)?;
         if !cached.is_empty() {
-            let client = state.client.clone();
-            let db = state.db.clone();
-            let app_bg = app.clone();
-            let ob = order_by.clone();
-            let od = order_dir.clone();
-            let cached_snapshot = cached.clone();
-            tokio::spawn(async move {
-                let started = std::time::Instant::now();
-                match fetch_all_directory_pages(&client, dir_id, &ob, &od).await {
-                    Ok(fresh) => {
-                        let complete = !fresh.has_more;
-                        let key = format!("drive:{dir_id}");
-                        client.seed_view_index(&key, fresh.files.clone(), complete);
-                        let _ = app_bg.emit(
-                            "view-total-updated",
-                            ViewTotalSummary {
-                                key,
-                                total: fresh.files.len(),
+            let (cursor, has_more) = state
+                .db
+                .get_directory_page(dir_id)?
+                .unwrap_or((None, false));
+            let warm_index = state.client.get_cached_view_index(&key);
+            if warm_index.is_none() {
+                let client = state.client.clone();
+                let db = state.db.clone();
+                let app_bg = app.clone();
+                let ob = order_by.clone();
+                let od = order_dir.clone();
+                let cached_snapshot = cached.clone();
+                let view_key = key.clone();
+                tokio::spawn(async move {
+                    let started = std::time::Instant::now();
+                    match fetch_all_directory_pages(&client, dir_id, &ob, &od).await {
+                        Ok(fresh) => {
+                            let complete = !fresh.has_more;
+                            client.seed_view_index(&view_key, fresh.files.clone(), complete);
+                            let _ = app_bg.emit(
+                                "view-total-updated",
+                                ViewTotalSummary {
+                                    key: view_key,
+                                    total: fresh.files.len(),
+                                    complete,
+                                    elapsed_ms: started.elapsed().as_millis() as u64,
+                                },
+                            );
+                            let _ = db.upsert_directory_files(dir_id, &fresh.files, complete);
+                            let _ = db.save_directory_page(
+                                dir_id,
+                                fresh.cursor.as_deref(),
+                                fresh.has_more,
                                 complete,
-                                elapsed_ms: started.elapsed().as_millis() as u64,
-                            },
-                        );
-                        let _ = db.upsert_directory_files(dir_id, &fresh.files, complete);
-                        let normalized = db
-                            .get_directory_files(dir_id, &ob, desc)
-                            .unwrap_or(fresh.files);
-                        if normalized != cached_snapshot {
-                            let _ = app_bg.emit("folder-updated", dir_id);
+                            );
+                            let normalized = db
+                                .get_directory_files(dir_id, &ob, desc)
+                                .unwrap_or(fresh.files);
+                            if normalized != cached_snapshot {
+                                let _ = app_bg.emit("folder-updated", dir_id);
+                            }
                         }
+                        Err(AppError::AuthRequired) => {
+                            let _ = app_bg.emit("auth-required", ());
+                        }
+                        Err(_) => {}
                     }
-                    Err(AppError::AuthRequired) => {
-                        let _ = app_bg.emit("auth-required", ());
-                    }
-                    Err(_) => {}
+                });
+            }
+            let mut res = PagedFiles::from_page(cached.clone(), cursor, has_more);
+            match warm_index {
+                Some((idx_items, complete)) => {
+                    res.total_count = Some(idx_items.len());
+                    res.total_complete = Some(complete);
                 }
-            });
-            let mut res = PagedFiles::from_page(cached.clone(), None, false);
-            let key = format!("drive:{dir_id}");
-            if let Some((idx_items, complete)) = state.client.get_cached_view_index(&key) {
-                res.total_count = Some(idx_items.len());
-                res.total_complete = Some(complete);
-            } else {
-                state.client.seed_view_index(&key, cached, true);
+                None => state.client.seed_view_index(&key, cached, !has_more),
             }
             return Ok(res);
         }
@@ -317,8 +337,13 @@ pub async fn list_folder(
     state
         .db
         .upsert_directory_files(dir_id, &page1.files, !page1.has_more)?;
+    state.db.save_directory_page(
+        dir_id,
+        page1.cursor.as_deref(),
+        page1.has_more,
+        !page1.has_more,
+    )?;
 
-    let key = format!("drive:{dir_id}");
     if !page1.has_more {
         state.client.seed_view_index(&key, page1.files.clone(), true);
         page1.total_count = Some(page1.files.len());
@@ -348,6 +373,12 @@ pub async fn list_folder(
                     },
                 );
                 let _ = db.upsert_directory_files(dir_id, &full.files, complete);
+                let _ = db.save_directory_page(
+                    dir_id,
+                    full.cursor.as_deref(),
+                    full.has_more,
+                    complete,
+                );
                 let _ = app_bg.emit("folder-updated", dir_id);
             }
         });

@@ -387,9 +387,60 @@ impl CacheDb {
             let mut meta = txn.open_table(META_TABLE).map_err(db_err)?;
             let order_key = format!("dir_order:{parent_id}");
             meta.remove(order_key.as_str()).map_err(db_err)?;
+            let page_key = format!("dir_page:{parent_id}");
+            meta.remove(page_key.as_str()).map_err(db_err)?;
         }
         txn.commit().map_err(db_err)?;
         Ok(())
+    }
+
+    /// Remembers the pagination state of a directory listing so a cached view can
+    /// resume from the last cursor instead of pretending the folder is complete.
+    pub fn save_directory_page(
+        &self,
+        parent_id: u64,
+        cursor: Option<&str>,
+        has_more: bool,
+        complete: bool,
+    ) -> Result<(), AppError> {
+        let txn = self.db.begin_write().map_err(db_err)?;
+        {
+            let mut meta = txn.open_table(META_TABLE).map_err(db_err)?;
+            let key = format!("dir_page:{parent_id}");
+            let payload = serde_json::json!({
+                "cursor": cursor,
+                "has_more": has_more,
+                "complete": complete,
+            })
+            .to_string();
+            meta.insert(key.as_str(), payload.as_str()).map_err(db_err)?;
+        }
+        txn.commit().map_err(db_err)?;
+        Ok(())
+    }
+
+    pub fn get_directory_page(
+        &self,
+        parent_id: u64,
+    ) -> Result<Option<(Option<String>, bool)>, AppError> {
+        let txn = self.db.begin_read().map_err(db_err)?;
+        let meta = txn.open_table(META_TABLE).map_err(db_err)?;
+        let key = format!("dir_page:{parent_id}");
+        let Some(raw) = meta.get(key.as_str()).map_err(db_err)? else {
+            return Ok(None);
+        };
+        let Ok(val) = serde_json::from_str::<serde_json::Value>(raw.value()) else {
+            return Ok(None);
+        };
+        let cursor = val
+            .get("cursor")
+            .and_then(|c| c.as_str())
+            .map(|c| c.to_string());
+        let has_more = val
+            .get("has_more")
+            .and_then(|h| h.as_bool())
+            .unwrap_or(false);
+        Ok(Some((cursor, has_more)))
     }
 
     pub fn clear_user_data(&self) -> Result<(), AppError> {
