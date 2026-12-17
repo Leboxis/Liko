@@ -244,11 +244,18 @@ export function VideoPlayer({
               setDuration(Number.isFinite(v.duration) ? v.duration : 0);
             }}
             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-            onError={() =>
-              setRuntimeError(
-                'Ce codec audio/vidéo n’est pas pris en charge par le décodeur natif Apple.',
-              )
-            }
+            onError={(e) => {
+              const v = e.currentTarget;
+              if (!v.duration || Number.isNaN(v.duration) || v.duration === 0) {
+                setRuntimeError(
+                  'Impossible de charger cette vidéo depuis kDrive (erreur réseau ou accès au fichier).',
+                );
+              } else {
+                setRuntimeError(
+                  'Ce codec audio/vidéo n’est pas pris en charge par le décodeur natif Apple.',
+                );
+              }
+            }}
             className="max-h-full max-w-full object-contain"
           />
 

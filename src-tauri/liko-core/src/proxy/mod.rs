@@ -156,13 +156,13 @@ impl MediaProxy {
         let token = self.client.token().ok_or(AppError::AuthRequired)?;
         let url = match mode {
             "preview" => format!(
-                "{}/3/drive/{}/files/{}/preview",
+                "{}/2/drive/{}/files/{}/preview",
                 self.client.base_url(),
                 DRIVE_ID,
                 file_id
             ),
             _ => format!(
-                "{}/3/drive/{}/files/{}/download",
+                "{}/2/drive/{}/files/{}/download",
                 self.client.base_url(),
                 DRIVE_ID,
                 file_id
@@ -190,6 +190,16 @@ impl MediaProxy {
             let resolved = reqwest::Url::parse(&url)
                 .and_then(|u| u.join(&location))
                 .map_err(|e| AppError::InvalidInput(e.to_string()))?;
+            if resolved
+                .host_str()
+                .map(|h| !h.ends_with(".download.kdrive.infomaniakusercontent.com"))
+                .unwrap_or(true)
+            {
+                return Err(AppError::InvalidInput(format!(
+                    "unexpected signed media host: {}",
+                    resolved.host_str().unwrap_or("unknown")
+                )));
+            }
             return Ok(resolved.to_string());
         }
         Err(AppError::InvalidInput(format!(
@@ -217,13 +227,13 @@ async fn handle_media(
     };
     let endpoint = match query.mode.as_deref() {
         Some("preview") => format!(
-            "{}/3/drive/{}/files/{}/preview",
+            "{}/2/drive/{}/files/{}/preview",
             state.client.base_url(),
             DRIVE_ID,
             file_id
         ),
         _ => format!(
-            "{}/3/drive/{}/files/{}/download",
+            "{}/2/drive/{}/files/{}/download",
             state.client.base_url(),
             DRIVE_ID,
             file_id
