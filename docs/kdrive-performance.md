@@ -4,7 +4,30 @@ Inventaire des points d'accélération, classés par axe, avec le code concerné
 « gain » sont des ordres de grandeur à confirmer par mesure ; aucune n'est garantie sans
 instrumentation sur appareil.
 
-## 0. Déjà corrigé (conformité API qui impacte directement les perfs)
+## 0. Implémenté
+
+| Levier | Où |
+|---|---|
+| Sweep de dossier seulement sur cache froid (`view index` absent) | `commands::list_folder` |
+| État de pagination (`cursor`, `has_more`) persisté en redb | `cache::db::save_directory_page` |
+| `limit=1000` non dégradé définitivement après une erreur | `api::client` (`PAGE_LIMIT`) |
+| `depth=child` explicite | `list_directory` |
+| TTL des vues mémoire 45 s → 180 s | `driveCache.ts` |
+| Prefetch d'un seul sous-dossier + prefetch à l'intention (`pointerdown`) | `driveStore.ts`, `FileCard`, `FileGrid`, `FileList` |
+| Virtualisation grille + liste (fallback non virtualisé si pas de hauteur) | `FileGrid.tsx`, `FileList.tsx` (`@tanstack/react-virtual`) |
+| Identité des tableaux préservée (`sameFileList`), tri mémoïsé | `driveCache.ts`, `driveStore.ts` |
+| Progression des transferts agrégée à 10 Hz | `lib/transferAggregator.ts` |
+| Téléchargement : sonde de taille, reprise `Range`, `BufWriter` 1 Mio, 4 plages parallèles > 32 Mio | `transfers::download_*` |
+| Upload : chunks 1–50 Mio (cible ~200), concurrence adaptative 4→8, reprise de l'envoi direct, sessions pré-ouvertes en lot | `transfers`, `api::client` |
+| URL signée mise en cache 10 min (invalidée au changement de token) | `proxy::MediaProxy` |
+| Miniatures : TTL négatif 600 s, ETag/304, L1 128 Mio, deux tailles (400 grille / 200 liste), priorité au-dessus de la ligne de flottaison | `thumbs`, `lib.rs`, `FileCard` |
+| Aperçu image plein écran via `preview` (1200 px max) au lieu du téléchargement de l'original | `QuickLookModal`, `proxy` |
+| Poster vidéo = miniature 400 px | `VideoPlayer` |
+| Pool HTTP 24 connexions inactives, log de requête en debug | `api::client` |
+
+`content-visibility: auto` (levier 12) était déjà en place dans `styles/app.css`.
+
+## 0bis. Déjà corrigé (conformité API qui impacte directement les perfs)
 
 | Correction | Effet |
 |---|---|
@@ -59,8 +82,8 @@ Chemin actuel : `openFolder` (`stores/driveStore.ts`) → cache mémoire 45 s �
     (`driveStore`) ; mémoïser le résultat par `(fichiers, sortBy, sortDir)`.
 13. **`content-visibility: auto` + placeholders d'aspect ratio** sur les cartes si la
     virtualisation n'est pas retenue (les skeletons existent déjà).
-14. **Désactiver les animations de layout pendant le scroll** (`motion`) et plafonner les
-    animations d'entrée aux 20 premiers éléments.
+14. Les animations d'entrée n'utilisent pas de stagger indexé et les cartes n'animent que
+    `transform` (CSS) : rien à plafonner ici.
 
 ## 3. Upload
 
@@ -102,16 +125,19 @@ Chemin actuel : `openFolder` (`stores/driveStore.ts`) → cache mémoire 45 s �
 27. **Mettre en cache l'URL signée par `file_id`** (TTL court, invalidée au changement de
     token) : la sonde « `Range: bytes=0-0` + redirection non suivie » coûte 2 RTT à chaque
     lecture.
-28. **`temporary_url` comme alternative documentée** à l'extraction du `Location`, si l'on
-    veut éviter de dépendre du format de redirection.
+28. ~~`temporary_url` comme alternative~~ : l'endpoint renvoie une **URL de partage publique**
+    (`kdrive.infomaniak.com/.../public/d/...`), pas une URL média signée ; inutilisable comme
+    `src` de `<video>`/`<img>`. Le flow d'extraction du `Location` reste la seule voie pour
+    le streaming.
 29. **Préchauffer la connexion CDN** en lançant la sonde dès l'ouverture de la fiche média
     (déjà fait via `get_quicklook_info`), et envoyer `Accept-Encoding: identity` pour garder
     des offsets d'octets exacts.
 30. **Poster vidéo** : utiliser `thumbnail?width=400` comme `poster` plutôt qu'une première
     frame décodée côté client.
-31. **Proxy de secours** : il diffuse déjà en streaming avec `Range`/`HEAD` ; le handler
-    `kdrive-media://` de `lib.rs`, lui, **bufferise la réponse entière** en RAM — acceptable
-    uniquement comme dernier recours, à remplacer par une redirection 302 vers l'URL signée.
+31. **Proxy de secours** : il diffuse déjà en streaming avec `Range`/`HEAD`. Le handler
+    `kdrive-media://` de `lib.rs` **bufferise la réponse entière** en RAM : une redirection 302
+    n'est pas suivie de façon fiable par WKWebView pour un schéma personnalisé, donc la parade
+    retenue est un **garde-fou à 256 Mio** (au-delà : 502) plutôt qu'un 302 risqué.
 
 ## 6. Affichage / miniatures
 

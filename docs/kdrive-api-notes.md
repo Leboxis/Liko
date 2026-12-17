@@ -13,7 +13,7 @@ Les endpoints **média (binaire)** sont servis en **v2** dans tous les clients o
 | Aperçu image | `GET /2/drive/{drive}/files/{id}/preview` (+ `width`, `height`, `quality`, `version_id`, `as`) | `Endpoint.preview` → `fileInfoV2` (app iOS) ; `fetch_hd_preview_image` Liko |
 | Miniature | `GET /2/drive/{drive}/files/{id}/thumbnail` (+ `width`/`height`, **maximum 400**) | app iOS ; `thumbs` Liko |
 | Miniature corbeille | `GET /2/drive/{drive}/trash/{id}/thumbnail` | idem |
-| URL temporaire | `GET /2/drive/{drive}/files/{id}/temporary_url` (+ `duration`, max 86400) | OpenAPI |
+| URL temporaire | `GET /2/drive/{drive}/files/{id}/temporary_url` (+ `duration`, max 86400) | OpenAPI — ⚠️ renvoie une **URL de partage publique**, pas une URL média signée : inutilisable en `src` de `<video>` |
 
 ⚠️ Ne pas utiliser `/3/drive/.../download|preview` : ces chemins **n'existent pas** en v3 (seuls les endpoints JSON — listage, recherche, métadonnées, activités, upload — y sont exposés). Un bug de lecture vidéo a déjà été causé par cette confusion (décembre 2026). Les deux implémentations du proxy média (`liko-core::proxy` et le schéma `kdrive-media://` dans `lib.rs`) doivent rester en v2.
 
