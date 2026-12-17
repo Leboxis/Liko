@@ -31,3 +31,7 @@ cargo test --manifest-path src-tauri/Cargo.toml --workspace
 
 - **GitHub Actions (`.github/workflows/ci.yml`) :** exécute les tests Frontend + Rust et incrémente automatiquement la version (`+1`) à chaque push sur `main`.
 - **Codemagic (`codemagic.yaml`) :** compile le `.ipa` iOS ARM64 (`liko-ios-unsigned`), publie la GitHub Release et met à jour `sidestore/source.json`.
+
+## API kDrive
+
+Les endpoints kDrive utilisés par l'app sont vérifiés contre les implémentations officielles d'Infomaniak (app iOS open source, MCP server) et documentés dans [`docs/kdrive-api-notes.md`](docs/kdrive-api-notes.md). À consulter avant tout travail touchant l'API (médias, téléchargements, prévisualisation).
