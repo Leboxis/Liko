@@ -14,11 +14,28 @@ use tokio_util::sync::CancellationToken;
 use walkdir::WalkDir;
 
 pub const DIRECT_UPLOAD_THRESHOLD: u64 = 95 * 1024 * 1024;
-pub const CHUNK_SIZE: usize = 8 * 1024 * 1024;
+pub const CHUNK_MIN_SIZE: u64 = 1024 * 1024;
+pub const CHUNK_MAX_SIZE: u64 = 50 * 1024 * 1024;
+const OPTIMAL_CHUNK_COUNT: u64 = 200;
+const MAX_TOTAL_CHUNKS: u64 = 10_000;
 const CHUNK_MAX_ATTEMPTS: u32 = 3;
 const MAX_CONCURRENT_FILES: usize = 3;
 const MAX_CONCURRENT_CHUNKS: usize = 4;
 const PROGRESS_EMIT_INTERVAL_MS: u64 = 60;
+
+/// Picks a chunk size inside the bounds the API accepts (1 MiB to 50 MiB) while
+/// targeting ~200 chunks per file and never exceeding `chunk_number`'s documented
+/// maximum of 10 000, so `total_chunks` announced at session start always fits.
+pub fn upload_chunk_size(total_size: u64) -> usize {
+    if total_size == 0 {
+        return CHUNK_MIN_SIZE as usize;
+    }
+    let ideal = total_size.div_ceil(OPTIMAL_CHUNK_COUNT);
+    let floor_for_chunk_limit = total_size.div_ceil(MAX_TOTAL_CHUNKS);
+    ideal
+        .max(floor_for_chunk_limit)
+        .clamp(CHUNK_MIN_SIZE, CHUNK_MAX_SIZE) as usize
+}
 
 fn file_last_modified_secs(path: &Path) -> i64 {
     std::fs::metadata(path)
@@ -468,7 +485,8 @@ impl TransferManager {
                     if use_session {
                         let mut file = tokio::fs::File::open(&abs_path).await?;
                         let actual_size = file.metadata().await.map(|m| m.len()).unwrap_or(size);
-                        let total_chunks = actual_size.div_ceil(CHUNK_SIZE as u64).max(1) as u32;
+                        let chunk_size = upload_chunk_size(actual_size);
+                        let total_chunks = actual_size.div_ceil(chunk_size as u64).max(1) as u32;
                         let session = tokio::select! {
                             biased;
                             _ = file_cancel.cancelled() => return Err(AppError::Cancelled),
@@ -523,9 +541,9 @@ impl TransferManager {
                                         }
                                     }
                                 };
-                                let mut buf = vec![0u8; CHUNK_SIZE];
+                                let mut buf = vec![0u8; chunk_size];
                                 let mut filled = 0usize;
-                                while filled < CHUNK_SIZE {
+                                while filled < chunk_size {
                                     let n = file.read(&mut buf[filled..]).await?;
                                     if n == 0 {
                                         break;
@@ -897,6 +915,31 @@ mod tests {
         assert!(entries
             .iter()
             .any(|e| matches!(e, PlannedEntry::File { name, size: 5, .. } if name == "a.txt")));
+    }
+
+    #[test]
+    fn test_upload_chunk_size_stays_within_api_bounds() {
+        let chunks = |size: u64| size.div_ceil(upload_chunk_size(size) as u64);
+
+        assert_eq!(upload_chunk_size(0), CHUNK_MIN_SIZE as usize);
+        assert_eq!(upload_chunk_size(1024), CHUNK_MIN_SIZE as usize);
+        assert_eq!(upload_chunk_size(5 * 1024 * 1024), CHUNK_MIN_SIZE as usize);
+
+        let four_gib = 4 * 1024 * 1024 * 1024;
+        let chunk = upload_chunk_size(four_gib);
+        assert!((CHUNK_MIN_SIZE as usize..=CHUNK_MAX_SIZE as usize).contains(&chunk));
+        assert!(chunks(four_gib) <= 201, "medium files target ~200 chunks");
+
+        let hundred_gib = 100 * 1024 * 1024 * 1024;
+        assert_eq!(upload_chunk_size(hundred_gib), CHUNK_MAX_SIZE as usize);
+        assert!(chunks(hundred_gib) <= MAX_TOTAL_CHUNKS);
+
+        let four_hundred_gib = 400 * 1024 * 1024 * 1024;
+        assert_eq!(upload_chunk_size(four_hundred_gib), CHUNK_MAX_SIZE as usize);
+        assert!(
+            chunks(four_hundred_gib) <= MAX_TOTAL_CHUNKS,
+            "announced total_chunks must stay under the documented 10 000 ceiling"
+        );
     }
 
     #[tokio::test]

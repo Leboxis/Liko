@@ -121,13 +121,13 @@ pub fn run() {
                 };
                 let endpoint = match mode.as_str() {
                     "preview" => format!(
-                        "{}/3/drive/{}/files/{}/preview",
+                        "{}/2/drive/{}/files/{}/preview",
                         state.client.base_url(),
                         liko_core::DRIVE_ID,
                         fid
                     ),
                     _ => format!(
-                        "{}/3/drive/{}/files/{}/download",
+                        "{}/2/drive/{}/files/{}/download",
                         state.client.base_url(),
                         liko_core::DRIVE_ID,
                         fid

@@ -20,6 +20,23 @@ use tokio_util::io::ReaderStream;
 const FILE_WITH_FIELDS: &str = "categories,is_favorite,supported_by";
 const FAVORITES_WITH_FIELDS: &str = "categories,supported_by";
 
+/// Applies the documented ordering contract: `order_by` carries the sort field
+/// (comma separated, never bracketed) and `order_for[<field>]` its direction.
+fn apply_order(
+    req: RequestBuilder,
+    order_by: Option<&str>,
+    order_dir: Option<&str>,
+) -> RequestBuilder {
+    let Some(field) = order_by.filter(|f| !f.is_empty() && *f != "default") else {
+        return req;
+    };
+    let dir = order_dir.filter(|d| !d.is_empty()).unwrap_or("desc");
+    req.query(&[
+        ("order_by", field),
+        (&format!("order_for[{field}]"), dir),
+    ])
+}
+
 fn normalize_items(items: &mut [FileItem]) {
     for item in items {
         if !item.has_thumbnail && item.supported_by.iter().any(|s| s == "thumbnail") {
@@ -416,10 +433,7 @@ impl KDriveClient {
                             ("limit", &active_limit.to_string()),
                         ]);
                     if !order_by.is_empty() && order_by != "default" {
-                        req = req.query(&[
-                            ("order_by[]", order_by),
-                            (&format!("order_for[{order_by}]"), order_dir),
-                        ]);
+                        req = apply_order(req, Some(order_by), Some(order_dir));
                     }
                     if let Some(c) = cursor {
                         req = req.query(&[("cursor", c)]);
@@ -495,25 +509,22 @@ impl KDriveClient {
         };
         let mut active_limit = limit;
         loop {
-            let mut req = self
-                .authed(Method::GET, &format!("/3/drive/{DRIVE_ID}/{endpoint}"))?
-                .query(&[
-                    ("with", with_fields),
-                    ("limit", &active_limit.to_string()),
-                ]);
-            if let Some(ob) = order_by {
-                if !ob.is_empty() && ob != "default" {
-                    let od = order_dir.unwrap_or("desc");
-                    req = req.query(&[
-                        ("order_by[]", ob),
-                        (&format!("order_for[{ob}]"), od),
-                    ]);
-                }
-            }
-            if let Some(c) = cursor {
-                req = req.query(&[("cursor", c)]);
-            }
-            match self.parse_envelope::<Vec<FileItem>>(req.send().await?).await {
+            let resp = self
+                .send_with_retry(|| {
+                    let mut req = self
+                        .authed(Method::GET, &format!("/3/drive/{DRIVE_ID}/{endpoint}"))?
+                        .query(&[
+                            ("with", with_fields),
+                            ("limit", &active_limit.to_string()),
+                        ]);
+                    req = apply_order(req, order_by, order_dir);
+                    if let Some(c) = cursor {
+                        req = req.query(&[("cursor", c)]);
+                    }
+                    Ok(req)
+                })
+                .await?;
+            match self.parse_envelope::<Vec<FileItem>>(resp).await {
                 Ok((mut files, next_cursor, has_more)) => {
                     if is_favorites {
                         for item in &mut files {
@@ -810,28 +821,25 @@ impl KDriveClient {
     ) -> Result<PagedFiles, AppError> {
         let mut active_limit = limit;
         loop {
-            let mut req = self
-                .authed(
-                    Method::GET,
-                    &format!("/3/drive/{DRIVE_ID}/trash/{dir_id}/files"),
-                )?
-                .query(&[
-                    ("with", FILE_WITH_FIELDS),
-                    ("limit", &active_limit.to_string()),
-                ]);
-            if let Some(ob) = order_by {
-                if !ob.is_empty() && ob != "default" {
-                    let od = order_dir.unwrap_or("desc");
-                    req = req.query(&[
-                        ("order_by[]", ob),
-                        (&format!("order_for[{ob}]"), od),
-                    ]);
-                }
-            }
-            if let Some(c) = cursor {
-                req = req.query(&[("cursor", c)]);
-            }
-            match self.parse_envelope::<Vec<FileItem>>(req.send().await?).await {
+            let resp = self
+                .send_with_retry(|| {
+                    let mut req = self
+                        .authed(
+                            Method::GET,
+                            &format!("/3/drive/{DRIVE_ID}/trash/{dir_id}/files"),
+                        )?
+                        .query(&[
+                            ("with", FILE_WITH_FIELDS),
+                            ("limit", &active_limit.to_string()),
+                        ]);
+                    req = apply_order(req, order_by, order_dir);
+                    if let Some(c) = cursor {
+                        req = req.query(&[("cursor", c)]);
+                    }
+                    Ok(req)
+                })
+                .await?;
+            match self.parse_envelope::<Vec<FileItem>>(resp).await {
                 Ok((mut files, next_cursor, has_more)) => {
                     normalize_items(&mut files);
                     return Ok(PagedFiles::from_page(files, next_cursor, has_more));
@@ -920,44 +928,44 @@ impl KDriveClient {
         };
         let mut active_limit = limit;
         loop {
-            let mut req = self.authed(Method::GET, &path)?.query(&[
-                ("with", FILE_WITH_FIELDS),
-                ("limit", &active_limit.to_string()),
-            ]);
-            if !query.trim().is_empty() {
-                req = req.query(&[("query", query)]);
-            }
-            if let Some(exts) = extensions {
-                for ext in exts {
-                    req = req.query(&[("extensions[]", ext.as_str())]);
-                }
-            }
-            if let Some(dir_id) = directory_id {
-                if scope.is_none() || scope == Some("all") {
-                    req = req.query(&[
-                        ("directory_id", dir_id.to_string()),
-                        ("depth", "unlimited".to_string()),
+            let resp = self
+                .send_with_retry(|| {
+                    let mut req = self.authed(Method::GET, &path)?.query(&[
+                        ("with", FILE_WITH_FIELDS),
+                        ("limit", &active_limit.to_string()),
                     ]);
-                }
-            }
-            if let Some(ob) = order_by {
-                if !ob.is_empty() && ob != "default" {
-                    let od = order_dir.unwrap_or("desc");
-                    req = req.query(&[
-                        ("order_by[]", ob),
-                        (&format!("order_for[{ob}]"), od),
-                    ]);
-                }
-            }
-            if let Some(ts) = types {
-                for t in ts {
-                    req = req.query(&[("types[]", t.as_str())]);
-                }
-            }
-            if let Some(c) = cursor {
-                req = req.query(&[("cursor", c)]);
-            }
-            match self.parse_envelope::<Vec<FileItem>>(req.send().await?).await {
+                    if !query.trim().is_empty() {
+                        req = req.query(&[("query", query)]);
+                    }
+                    if let Some(exts) = extensions {
+                        for ext in exts {
+                            req = req.query(&[("extensions[]", ext.as_str())]);
+                        }
+                    }
+                    if let Some(dir_id) = directory_id {
+                        if scope.is_none() || scope == Some("all") {
+                            req = req.query(&[
+                                ("directory_id", dir_id.to_string()),
+                                ("depth", "unlimited".to_string()),
+                            ]);
+                        }
+                    }
+                    // `/files/search` only documents `last_modified_at` and
+                    // `relevance`; every other key is sorted client-side anyway.
+                    let api_order = order_by.filter(|o| *o == "last_modified_at");
+                    req = apply_order(req, api_order, order_dir);
+                    if let Some(ts) = types {
+                        for t in ts {
+                            req = req.query(&[("types[]", t.as_str())]);
+                        }
+                    }
+                    if let Some(c) = cursor {
+                        req = req.query(&[("cursor", c)]);
+                    }
+                    Ok(req)
+                })
+                .await?;
+            match self.parse_envelope::<Vec<FileItem>>(resp).await {
                 Ok((mut files, next_cursor, has_more)) => {
                     normalize_items(&mut files);
                     return Ok(PagedFiles::from_page(files, next_cursor, has_more));
@@ -1003,13 +1011,14 @@ impl KDriveClient {
         types: &[&str],
         limit: u32,
     ) -> Result<Vec<FileItem>, AppError> {
+        // `/files/search` only accepts `last_modified_at` or `relevance` as
+        // `order_by`, so the ranking is done locally over a bounded window.
+        let window = limit.max(50);
         let mut req = self
             .authed(Method::GET, &format!("/3/drive/{DRIVE_ID}/files/search"))?
             .query(&[
                 ("with", FAVORITES_WITH_FIELDS),
-                ("limit", &limit.to_string()),
-                ("order_by[]", "size"),
-                ("order_for[size]", "desc"),
+                ("limit", &window.to_string()),
             ]);
         for t in types {
             req = req.query(&[("types[]", *t)]);
@@ -1017,6 +1026,8 @@ impl KDriveClient {
         let (mut files, _, _): (Vec<FileItem>, _, _) =
             self.parse_envelope(req.send().await?).await?;
         files.retain(|f| f.kind != "dir");
+        files.sort_by(|a, b| b.size.unwrap_or(0).cmp(&a.size.unwrap_or(0)));
+        files.truncate(limit as usize);
         normalize_items(&mut files);
         Ok(files)
     }
@@ -1064,18 +1075,21 @@ impl KDriveClient {
                 }
             }
         } else if let Some(obj) = val.as_object() {
-            let labels = obj.get("labels").and_then(|v| v.as_array());
-            let series = obj
-                .get("series")
-                .or_else(|| obj.get("datasets"))
-                .and_then(|v| v.as_array());
+            // Documented `Chart` payload: labels is a single ChartData whose
+            // `data` holds the abscissa, and `data` lists one ChartData per
+            // requested metric (`files`, `trash`, `versions`).
+            let labels = obj
+                .get("labels")
+                .and_then(|l| l.get("data"))
+                .and_then(|d| d.as_array());
+            let series = obj.get("data").and_then(|d| d.as_array());
             if let (Some(labels), Some(series)) = (labels, series) {
                 let extract = |name: &str| -> Vec<u64> {
                     series
                         .iter()
                         .find(|s| {
-                            s.get("name")
-                                .or_else(|| s.get("label"))
+                            s.get("metric")
+                                .or_else(|| s.get("name"))
                                 .and_then(|v| v.as_str())
                                 .map(|n| n.eq_ignore_ascii_case(name))
                                 .unwrap_or(false)

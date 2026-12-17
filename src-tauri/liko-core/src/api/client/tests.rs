@@ -129,7 +129,8 @@
             .await;
         Mock::given(method("GET"))
             .and(path("/3/drive/871043/files/1/files"))
-            .and(wiremock::matchers::query_param("order_by[]", "name"))
+            .and(wiremock::matchers::query_param("order_by", "name"))
+            .and(wiremock::matchers::query_param("order_for[name]", "asc"))
             .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
                 "result": "success",
                 "data": [{
@@ -413,4 +414,65 @@
         assert_eq!(page.files.len(), 1);
         assert!(page.files[0].is_favorite);
         assert!(page.files[0].has_thumbnail);
+    }
+
+    #[tokio::test]
+    async fn test_size_statistics_parses_documented_chart_shape() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/2/drive/871043/statistics/sizes"))
+            .and(wiremock::matchers::query_param("interval", "24"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "result": "success",
+                "data": {
+                    "title": "Storage",
+                    "labels": { "name": "date", "unit": "day", "data": [1700000000, 1700086400] },
+                    "data": [
+                        { "name": "files", "unit": "bytes", "metric": "files", "data": [100, 200] },
+                        { "name": "trash", "unit": "bytes", "metric": "trash", "data": [10, 20] },
+                        { "name": "versions", "unit": "bytes", "metric": "versions", "data": [1, 2] }
+                    ]
+                }
+            })))
+            .mount(&server)
+            .await;
+
+        let client = KDriveClient::new(server.uri(), Some("tok-123".into())).unwrap();
+        let points = client.get_size_statistics(30).await.unwrap();
+        assert_eq!(points.len(), 2);
+        assert_eq!(points[0].timestamp, 1700000000);
+        assert_eq!(points[0].files_bytes, 100);
+        assert_eq!(points[1].timestamp, 1700086400);
+        assert_eq!(points[1].files_bytes, 200);
+        assert_eq!(points[1].trash_bytes, 20);
+        assert_eq!(points[1].versions_bytes, 2);
+    }
+
+    #[tokio::test]
+    async fn test_largest_by_types_ranks_locally_without_invalid_order_by() {
+        use wiremock::matchers::{query_param, query_param_is_missing};
+
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/3/drive/871043/files/search"))
+            .and(query_param("types[]", "video"))
+            .and(query_param_is_missing("order_by"))
+            .and(query_param_is_missing("order_by[]"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "result": "success",
+                "data": [
+                    { "id": 1, "name": "a.mp4", "type": "file", "size": 10 },
+                    { "id": 2, "name": "b.mp4", "type": "file", "size": 90 },
+                    { "id": 3, "name": "clips", "type": "dir" }
+                ],
+                "has_more": false
+            })))
+            .mount(&server)
+            .await;
+
+        let client = KDriveClient::new(server.uri(), Some("tok-123".into())).unwrap();
+        let files = client.list_largest_by_types(&["video"], 2).await.unwrap();
+        assert_eq!(files.len(), 2);
+        assert_eq!(files[0].id, 2);
+        assert_eq!(files[1].id, 1);
     }
