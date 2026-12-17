@@ -34,4 +34,6 @@ cargo test --manifest-path src-tauri/Cargo.toml --workspace
 
 ## API kDrive
 
-Les endpoints kDrive utilisés par l'app sont vérifiés contre les implémentations officielles d'Infomaniak (app iOS open source, MCP server) et documentés dans [`docs/kdrive-api-notes.md`](docs/kdrive-api-notes.md). À consulter avant tout travail touchant l'API (médias, téléchargements, prévisualisation).
+Les endpoints kDrive utilisés par l'app sont vérifiés contre les implémentations officielles d'Infomaniak (app iOS open source, MCP server) et la spécification OpenAPI 3.1 publique, et documentés dans [`docs/kdrive-api-notes.md`](docs/kdrive-api-notes.md). À consulter avant tout travail touchant l'API (médias, téléchargements, prévisualisation).
+
+Les leviers d'optimisation (ouverture de dossier, upload, download, streaming, miniatures) sont inventoriés dans [`docs/kdrive-performance.md`](docs/kdrive-performance.md).
