@@ -89,7 +89,7 @@ export function MobileActionSheet({
                     <QuickTile
                       icon={
                         item.is_favorite ? (
-                          <IconStarFilled size={20} className="text-[#FBBF24]" />
+                          <IconStarFilled size={20} className="text-star" />
                         ) : (
                           <IconStar size={20} />
                         )
@@ -131,7 +131,7 @@ export function MobileActionSheet({
                     />
                   </div>
 
-                  <div className="overflow-hidden rounded-[16px] border border-border-subtle bg-tray/50">
+                  <div className="overflow-hidden rounded-card border border-border-subtle bg-tray/50">
                     <ActionRow
                       icon={<IconEye size={18} />}
                       label={item.type === 'dir' ? 'Ouvrir le dossier' : 'Aperçu QuickLook'}
@@ -209,7 +209,7 @@ export function MobileActionSheet({
                   </div>
 
                   {categories.length > 0 && (
-                    <div className="rounded-[16px] border border-border-subtle bg-tray/50 p-3">
+                    <div className="rounded-card border border-border-subtle bg-tray/50 p-3">
                       <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
                         <IconTag size={13} />
                         Catégories
@@ -241,7 +241,7 @@ export function MobileActionSheet({
                   )}
                 </>
               ) : (
-                <div className="overflow-hidden rounded-[16px] border border-border-subtle bg-tray/50">
+                <div className="overflow-hidden rounded-card border border-border-subtle bg-tray/50">
                   {onRestore && (
                     <>
                       <ActionRow
@@ -292,8 +292,8 @@ function QuickTile({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-[16px] border border-border-subtle bg-tray/70 px-1 py-2 active:scale-[0.94] transition-transform cursor-pointer ${
-        destructive ? 'text-[#EF4444]' : 'text-ink'
+      className={`flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-card border border-border-subtle bg-tray/70 px-1 py-2 active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer focus-ring ${
+        destructive ? 'text-danger' : 'text-ink'
       }`}
     >
       {icon}
@@ -319,11 +319,11 @@ function ActionRow({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-[46px] w-full items-center gap-3 px-3.5 text-[14px] font-medium active:bg-surface-hover transition-colors cursor-pointer ${
-        destructive ? 'text-[#EF4444]' : 'text-ink'
+      className={`flex min-h-[46px] w-full items-center gap-3 px-3.5 text-[14px] font-medium active:bg-surface-hover transition-colors cursor-pointer focus-ring ${
+        destructive ? 'text-danger' : 'text-ink'
       }`}
     >
-      <span className={destructive ? 'text-[#EF4444]' : 'text-ink-secondary'}>{icon}</span>
+      <span className={destructive ? 'text-danger' : 'text-ink-secondary'}>{icon}</span>
       <span className="truncate">{label}</span>
     </button>
   );

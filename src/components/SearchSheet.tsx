@@ -82,7 +82,7 @@ export function SearchSheet({ open, onOpenChange, onSearched }: SearchSheetProps
                 type="button"
                 aria-label="Effacer la recherche"
                 onClick={() => setDraft('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary cursor-pointer"
+                className="hit-target focus-ring absolute right-2.5 top-1/2 -translate-y-1/2 flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary cursor-pointer"
               >
                 <IconX size={14} />
               </button>

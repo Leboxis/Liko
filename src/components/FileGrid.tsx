@@ -99,7 +99,7 @@ export const FileGrid = memo(function FileGrid({
       <div className="grid grid-cols-3 gap-2.5 px-3 pt-3 pb-28">
         {Array.from({ length: 9 }).map((_, idx) => (
           <div key={idx} className="flex flex-col gap-1">
-            <Skeleton className="aspect-[5/6] w-full rounded-[14px]" />
+            <Skeleton className="aspect-[5/6] w-full rounded-squircle" />
             <Skeleton className="mx-auto h-3 w-4/5 rounded-[5px]" />
           </div>
         ))}
@@ -120,7 +120,7 @@ export const FileGrid = memo(function FileGrid({
               : IconFolderOff;
     return (
       <div className="flex min-h-[56dvh] flex-1 flex-col items-center justify-center gap-3 px-6 pb-24 text-center">
-        <div className="flex size-14 items-center justify-center rounded-[18px] bg-tray border border-border-subtle text-ink-secondary">
+        <div className="flex size-14 items-center justify-center rounded-md bg-tray border border-border-subtle text-ink-secondary">
           <EmptyIcon size={26} stroke={1.65} />
         </div>
         <p className="text-[14px] font-medium text-ink-secondary">{emptyLabel}</p>

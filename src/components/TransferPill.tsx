@@ -58,7 +58,7 @@ export function TransferPill() {
             if (active.status === 'running') void api.cancelTransfer(active.id);
             dismissTransfer(active.id);
           }}
-          className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink-secondary active:bg-surface-hover cursor-pointer"
+          className="hit-target focus-ring flex size-7 shrink-0 items-center justify-center rounded-full text-ink-secondary active:bg-surface-hover cursor-pointer"
         >
           <IconX size={14} />
         </button>

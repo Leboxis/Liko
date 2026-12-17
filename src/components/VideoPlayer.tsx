@@ -209,14 +209,14 @@ export function VideoPlayer({
     <div
       ref={containerRef}
       data-testid="liko-video-player"
-      className="relative flex size-full flex-col items-center justify-center bg-[#0B0B0D] text-white select-none overflow-hidden"
+      className="relative flex size-full flex-col items-center justify-center bg-media text-media-ink select-none overflow-hidden"
     >
       {unsupportedReason ? (
         <div
           data-testid="video-unsupported-fallback"
-          className="mx-5 flex max-w-[330px] flex-col items-center gap-3 rounded-[22px] border border-white/12 bg-[#18181A] p-6 text-center shadow-[var(--shadow-popover)]"
+          className="mx-5 flex max-w-[330px] flex-col items-center gap-3 rounded-xl border border-white/12 bg-code p-6 text-center shadow-[var(--shadow-popover)]"
         >
-          <div className="flex size-12 items-center justify-center rounded-[14px] bg-[#F59E0B]/15 text-[#FBBF24]">
+          <div className="flex size-12 items-center justify-center rounded-squircle bg-[var(--badge-amber-bg)]/15 text-star-media">
             <IconAlertTriangle size={24} />
           </div>
           <Badge variant="amber">
@@ -227,7 +227,7 @@ export function VideoPlayer({
           <p className="text-[15px] font-semibold tracking-[-0.02em] text-white truncate max-w-full">
             {title}
           </p>
-          <p className="text-[12.5px] leading-relaxed text-[#9A9BA3]">{unsupportedReason}</p>
+          <p className="text-[12.5px] leading-relaxed text-media-ink/70">{unsupportedReason}</p>
           <div className="mt-2 flex w-full flex-col gap-2">
             {support.supported && (
               <Button variant="accent" className="w-full" onClick={retryPlayback}>
@@ -339,7 +339,7 @@ export function VideoPlayer({
                   className="flex size-10 items-center justify-center rounded-full bg-white/12 text-white backdrop-blur-md active:scale-90 transition-transform cursor-pointer"
                 >
                   {isFavorite ? (
-                    <IconStarFilled size={18} className="text-[#FBBF24]" />
+                    <IconStarFilled size={18} className="text-star-media" />
                   ) : (
                     <IconStar size={18} />
                   )}
@@ -368,7 +368,7 @@ export function VideoPlayer({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={transition}
-            className="pointer-events-auto absolute inset-x-3 bottom-4 z-20 rounded-[22px] border border-white/12 bg-black/65 p-3.5 backdrop-blur-xl safe-bottom"
+            className="pointer-events-auto absolute inset-x-3 bottom-4 z-20 rounded-xl border border-white/12 bg-black/65 p-3.5 backdrop-blur-xl safe-bottom"
           >
             <div className="flex items-center gap-2.5">
               <span className="w-10 text-[11px] font-medium text-white/80 tabular-data">
@@ -394,7 +394,7 @@ export function VideoPlayer({
                   type="button"
                   aria-label="Vitesse de lecture"
                   onClick={cycleSpeed}
-                  className="h-9 min-w-[44px] rounded-full bg-white/12 px-2.5 text-[12px] font-semibold text-white tabular-data active:scale-95 cursor-pointer"
+                  className="h-9 min-w-[44px] rounded-full bg-white/12 px-2.5 text-[12px] font-semibold text-white tabular-data active:scale-95 transition-transform duration-[90ms] cursor-pointer focus-ring"
                 >
                   {SPEEDS[speedIdx]}×
                 </button>
@@ -402,7 +402,7 @@ export function VideoPlayer({
                   type="button"
                   aria-label={muted ? 'Activer le son' : 'Couper le son'}
                   onClick={toggleMute}
-                  className="flex size-9 items-center justify-center rounded-full bg-white/12 text-white active:scale-95 cursor-pointer"
+                  className="hit-target focus-ring flex size-9 items-center justify-center rounded-full bg-white/12 text-white active:scale-95 transition-transform duration-[90ms] cursor-pointer"
                 >
                   {muted ? <IconVolumeOff size={17} /> : <IconVolume size={17} />}
                 </button>
@@ -414,7 +414,7 @@ export function VideoPlayer({
                     type="button"
                     aria-label="Média précédent"
                     onClick={onPrev}
-                    className="flex size-9 items-center justify-center rounded-full text-white/80 active:scale-90 cursor-pointer"
+                    className="hit-target focus-ring flex size-9 items-center justify-center rounded-full text-white/80 active:scale-90 transition-transform duration-[90ms] cursor-pointer"
                   >
                     <IconChevronLeft size={20} />
                   </button>
@@ -423,7 +423,7 @@ export function VideoPlayer({
                   type="button"
                   aria-label="Reculer de 10 secondes"
                   onClick={() => jumpBy(-10)}
-                  className="flex size-10 items-center justify-center rounded-full text-white active:scale-90 cursor-pointer"
+                  className="hit-target focus-ring flex size-10 items-center justify-center rounded-full text-white active:scale-90 transition-transform duration-[90ms] cursor-pointer"
                 >
                   <IconRewindBackward10 size={20} />
                 </button>
@@ -431,7 +431,7 @@ export function VideoPlayer({
                   type="button"
                   aria-label={playing ? 'Pause' : 'Lecture'}
                   onClick={togglePlay}
-                  className="flex size-12 items-center justify-center rounded-full bg-[var(--user-accent)] text-white shadow-md active:scale-92 transition-transform cursor-pointer"
+                  className="focus-ring flex size-12 items-center justify-center rounded-full bg-[var(--user-accent)] text-[var(--user-accent-ink)] shadow-md active:scale-92 transition-transform duration-[90ms] cursor-pointer"
                 >
                   {playing ? <IconPlayerPauseFilled size={22} /> : <IconPlayerPlayFilled size={22} />}
                 </button>
@@ -439,7 +439,7 @@ export function VideoPlayer({
                   type="button"
                   aria-label="Avancer de 10 secondes"
                   onClick={() => jumpBy(10)}
-                  className="flex size-10 items-center justify-center rounded-full text-white active:scale-90 cursor-pointer"
+                  className="hit-target focus-ring flex size-10 items-center justify-center rounded-full text-white active:scale-90 transition-transform duration-[90ms] cursor-pointer"
                 >
                   <IconRewindForward10 size={20} />
                 </button>
@@ -448,7 +448,7 @@ export function VideoPlayer({
                     type="button"
                     aria-label="Média suivant"
                     onClick={onNext}
-                    className="flex size-9 items-center justify-center rounded-full text-white/80 active:scale-90 cursor-pointer"
+                    className="hit-target focus-ring flex size-9 items-center justify-center rounded-full text-white/80 active:scale-90 transition-transform duration-[90ms] cursor-pointer"
                   >
                     <IconChevronRight size={20} />
                   </button>
@@ -459,7 +459,7 @@ export function VideoPlayer({
                 type="button"
                 aria-label="Plein écran"
                 onClick={toggleFullscreen}
-                className="flex size-9 items-center justify-center rounded-full bg-white/12 text-white active:scale-95 cursor-pointer"
+                className="hit-target focus-ring flex size-9 items-center justify-center rounded-full bg-white/12 text-white active:scale-95 transition-transform duration-[90ms] cursor-pointer"
               >
                 <IconMaximize size={17} />
               </button>

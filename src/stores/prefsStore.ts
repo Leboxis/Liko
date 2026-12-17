@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { normalizeRefreshRate, type RefreshRate } from '../lib/motion';
+import { accentTextInk, DEFAULT_ACCENT, inkOnFill } from '../lib/palette';
 import { api, type CacheStats, type PinnedSpace, type UserPreferences } from '../lib/tauri';
 import { useDriveStore } from './driveStore';
 
@@ -50,7 +51,10 @@ export function applyThemeAndAccent(prefs: UserPreferences) {
   root.setAttribute('data-theme', resolved);
   root.setAttribute('data-fps', fps === '60hz' ? '60' : '120');
   root.classList.toggle('dark', resolved === 'dark');
-  root.style.setProperty('--user-accent', prefs.accent || '#FF007A');
+  const accent = prefs.accent || DEFAULT_ACCENT;
+  root.style.setProperty('--user-accent', accent);
+  root.style.setProperty('--user-accent-ink', inkOnFill(accent));
+  root.style.setProperty('--user-accent-text', accentTextInk(accent, resolved === 'dark'));
   root.style.setProperty('--grid-card-min', `${prefs.card_width}px`);
 
   const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');

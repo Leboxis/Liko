@@ -6,18 +6,10 @@ import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatBytes } from '@/lib/format';
 import { normalizeRefreshRate } from '@/lib/motion';
+import { FILE_TYPE_COLORS } from '@/lib/palette';
 import { api, type FileItem, type StorageAnalytics } from '@/lib/tauri';
 import { useDriveStore } from '@/stores/driveStore';
 import { usePrefsStore } from '@/stores/prefsStore';
-
-const CATEGORY_COLORS: Record<string, string> = {
-  video: '#5A0EF4',
-  image: '#008AFD',
-  audio: '#E85D22',
-  document: '#10B981',
-  archive: '#F59E0B',
-  other: '#9A9BA3',
-};
 
 const CATEGORY_LABELS: Record<string, string> = {
   video: 'Vidéos',
@@ -64,7 +56,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
 
   return (
     <div className="flex flex-col gap-4 px-3 pt-3 pb-28">
-      <section className="rounded-[20px] border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+      <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
             Quota kDrive
@@ -98,7 +90,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
                   key={cat.key}
                   style={{
                     width: `${Math.max(2, share)}%`,
-                    backgroundColor: cat.color || CATEGORY_COLORS[cat.key] || '#9A9BA3',
+                    backgroundColor: cat.color || FILE_TYPE_COLORS[cat.key] || FILE_TYPE_COLORS.other,
                   }}
                 />
               );
@@ -111,11 +103,11 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
 
       {loading && !data ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-24 w-full rounded-[16px]" />
-          <Skeleton className="h-24 w-full rounded-[16px]" />
+          <Skeleton className="h-24 w-full rounded-card" />
+          <Skeleton className="h-24 w-full rounded-card" />
         </div>
       ) : error ? (
-        <div className="flex flex-col gap-3 rounded-[16px] border border-[#EF4444]/30 bg-surface p-4 text-[13px] text-[#EF4444]">
+        <div className="flex flex-col gap-3 rounded-card border border-danger-border bg-surface p-4 text-[13px] text-danger">
           <span>
             {error.includes("reading 'invoke'")
               ? 'Backend Tauri inactif : ouvre Liko dans la fenêtre native.'
@@ -128,7 +120,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
         </div>
       ) : data ? (
         <>
-          <section className="rounded-[20px] border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+          <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
             <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
               Répartition par type
             </span>
@@ -138,7 +130,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
                   data.analyzed_bytes > 0
                     ? Math.round((cat.total_bytes / data.analyzed_bytes) * 100)
                     : 0;
-                const color = cat.color || CATEGORY_COLORS[cat.key] || '#9A9BA3';
+                const color = cat.color || FILE_TYPE_COLORS[cat.key] || FILE_TYPE_COLORS.other;
                 return (
                   <div key={cat.key} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between text-[13px]">
@@ -163,7 +155,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
           </section>
 
           {largestFiles.length > 0 && (
-            <section className="rounded-[20px] border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+            <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
                 Fichiers les plus volumineux
               </span>
@@ -173,7 +165,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
                     key={f.id}
                     type="button"
                     onClick={() => onOpenItem(f)}
-                    className="flex min-h-[44px] items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-left active:bg-surface-hover cursor-pointer"
+                    className="flex min-h-[44px] items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-left active:bg-surface-hover cursor-pointer"
                   >
                     <span className="truncate text-[13.5px] font-medium text-ink">{f.name}</span>
                     <span className="shrink-0 text-[12px] font-semibold text-ink-secondary tabular-data">

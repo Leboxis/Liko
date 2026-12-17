@@ -1,5 +1,5 @@
-import { IconAlertCircle, IconArrowBackUp, IconX } from '@tabler/icons-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { IconAlertCircle, IconArrowBackUp } from '@tabler/icons-react';
+import { Toast } from '@/components/ui/toast';
 import { useDriveStore } from '@/stores/driveStore';
 
 export function ApiErrorToast() {
@@ -11,17 +11,15 @@ export function ApiErrorToast() {
     : apiError?.message;
 
   return (
-    <AnimatePresence>
-      {apiError && (
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 14 }}
-          className="fixed inset-x-4 bottom-[86px] z-40 mx-auto flex max-w-[358px] items-center gap-2.5 rounded-[16px] border border-[#EF4444]/30 bg-surface px-3.5 py-2.5 shadow-[var(--shadow-popover)]"
-        >
-          <IconAlertCircle size={18} className="shrink-0 text-[#EF4444]" />
-          <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-ink">{friendlyMessage}</p>
-          {apiError.retry && (
+    <div className="pointer-events-none fixed inset-x-4 bottom-[86px] z-40 mx-auto max-w-[358px]">
+      <Toast
+        open={Boolean(apiError)}
+        tone="danger"
+        role="alert"
+        onDismiss={clearApiError}
+        dismissLabel="Fermer l’erreur"
+        actions={
+          apiError?.retry ? (
             <button
               type="button"
               onClick={() => {
@@ -29,22 +27,17 @@ export function ApiErrorToast() {
                 clearApiError();
                 retry?.();
               }}
-              className="shrink-0 rounded-full bg-tray px-2.5 py-1 text-[12px] font-medium text-ink cursor-pointer"
+              className="hit-target shrink-0 rounded-full bg-surface px-2.5 py-1.5 text-[12px] font-semibold text-danger transition-transform duration-[90ms] active:scale-95 cursor-pointer focus-ring"
             >
               Réessayer
             </button>
-          )}
-          <button
-            type="button"
-            aria-label="Fermer l'erreur"
-            onClick={clearApiError}
-            className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink-secondary cursor-pointer"
-          >
-            <IconX size={14} />
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          ) : undefined
+        }
+      >
+        <IconAlertCircle size={18} aria-hidden="true" className="shrink-0 text-danger" />
+        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-ink">{friendlyMessage}</p>
+      </Toast>
+    </div>
   );
 }
 
@@ -54,35 +47,27 @@ export function UndoToast() {
   const dismissUndoToast = useDriveStore((s) => s.dismissUndoToast);
 
   return (
-    <AnimatePresence>
-      {undoToast && (
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 14 }}
-          className="fixed inset-x-4 bottom-[86px] z-30 mx-auto flex max-w-[358px] items-center justify-between gap-2 rounded-full border border-border-default bg-cta px-4 py-2.5 text-cta-ink shadow-[var(--shadow-popover)]"
-        >
-          <span className="truncate text-[13px] font-medium">{undoToast}</span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void undoLastAction()}
-              className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold cursor-pointer"
-            >
-              <IconArrowBackUp size={13} />
-              Annuler
-            </button>
-            <button
-              type="button"
-              aria-label="Fermer"
-              onClick={dismissUndoToast}
-              className="flex size-6 items-center justify-center rounded-full opacity-70 cursor-pointer"
-            >
-              <IconX size={13} />
-            </button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div className="pointer-events-none fixed inset-x-4 bottom-[86px] z-30 mx-auto max-w-[358px]">
+      <Toast
+        open={Boolean(undoToast)}
+        tone="cta"
+        shape="pill"
+        onDismiss={dismissUndoToast}
+        dismissLabel="Fermer"
+        className="justify-between"
+        actions={
+          <button
+            type="button"
+            onClick={() => void undoLastAction()}
+            className="hit-target flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-1.5 text-[12px] font-semibold transition-transform duration-[90ms] active:scale-95 cursor-pointer focus-ring"
+          >
+            <IconArrowBackUp size={13} aria-hidden="true" />
+            Annuler
+          </button>
+        }
+      >
+        <span className="truncate text-[13px] font-medium">{undoToast}</span>
+      </Toast>
+    </div>
   );
 }

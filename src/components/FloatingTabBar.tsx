@@ -249,7 +249,7 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
                 onSelect(id);
               }}
               className={cn(
-                'relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full min-h-[48px] px-1 transition-transform duration-[90ms] active:scale-[0.93] cursor-pointer',
+                'focus-ring relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full min-h-[48px] px-1 transition-transform duration-[90ms] active:scale-[0.93] cursor-pointer',
                 active ? 'text-ink' : 'text-ink-secondary',
               )}
             >
@@ -271,7 +271,7 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
                   'text-[10px] leading-[1.25] tracking-[-0.01em] truncate max-w-[64px]',
                   active ? 'font-semibold' : 'font-medium',
                 )}
-                style={active ? { color: 'var(--user-accent)' } : undefined}
+                style={active ? { color: 'var(--user-accent-text)' } : undefined}
               >
                 {label}
               </span>

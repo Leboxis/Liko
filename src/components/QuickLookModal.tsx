@@ -7,12 +7,12 @@ import {
   IconDownload,
   IconEdit,
   IconFile,
-  IconLoader2,
   IconStar,
   IconStarFilled,
   IconX,
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { classifyPreview, formatBytes } from '@/lib/format';
 import { api, thumbUrl, type FileItem, type QuickLookInfo } from '@/lib/tauri';
 import { useDriveStore } from '@/stores/driveStore';
@@ -126,10 +126,10 @@ export function QuickLookModal({
 
   if (kind === 'video') {
     return (
-      <div className="fixed inset-0 z-50 bg-[#0B0B0D]">
+      <div className="fixed inset-0 z-50 bg-media">
         {loading && !info ? (
-          <div className="flex size-full items-center justify-center text-white">
-            <IconLoader2 size={28} className="animate-spin" />
+          <div className="flex size-full items-center justify-center text-media-ink">
+            <Spinner size={28} label="Chargement de la vidéo" />
           </div>
         ) : (
           <VideoPlayer
@@ -165,7 +165,7 @@ export function QuickLookModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#0B0B0D] text-white safe-top safe-bottom">
+    <div className="fixed inset-0 z-50 flex flex-col bg-media text-media-ink safe-top safe-bottom">
       <div className="flex h-[54px] shrink-0 items-center justify-between gap-2 px-3 border-b border-white/10">
         <button
           type="button"
@@ -213,7 +213,7 @@ export function QuickLookModal({
             className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white cursor-pointer"
           >
             {item.is_favorite ? (
-              <IconStarFilled size={18} className="text-[#FBBF24]" />
+              <IconStarFilled size={18} className="text-star-media" />
             ) : (
               <IconStar size={18} />
             )}
@@ -231,7 +231,7 @@ export function QuickLookModal({
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">
         {loading ? (
-          <IconLoader2 size={28} className="animate-spin text-white/70" />
+          <Spinner size={28} className="text-media-ink/70" label="Chargement de l’aperçu" />
         ) : kind === 'image' && info ? (
           <img
             src={info.preview_url || info.media_url}
@@ -244,7 +244,7 @@ export function QuickLookModal({
         ) : kind === 'text' && textContent != null ? (
           <div className="flex size-full flex-col gap-2">
             {textError && (
-              <p className="rounded-[12px] bg-[#EF4444]/20 px-3 py-1.5 text-[12px] text-[#FCA5A5]">
+              <p className="rounded-sm bg-danger/18 px-3 py-1.5 text-[12px] text-danger">
                 {textError}
               </p>
             )}
@@ -253,10 +253,10 @@ export function QuickLookModal({
                 aria-label="Éditeur de texte"
                 value={textDraft}
                 onChange={(e) => setTextDraft(e.target.value)}
-                className="scroll-contain size-full flex-1 resize-none rounded-[14px] border border-white/15 bg-[#18181A] p-4 text-[16px] leading-relaxed text-[#F4F4F6] font-mono outline-none focus:border-[var(--user-accent)]"
+                className="scroll-contain size-full flex-1 resize-none rounded-squircle border border-code-border bg-code p-4 text-[16px] leading-relaxed text-code-ink font-mono outline-none focus-visible:border-[var(--user-accent)] focus-visible:ring-2 focus-visible:ring-[var(--user-accent)]/30"
               />
             ) : (
-              <pre className="scroll-contain size-full flex-1 rounded-[14px] bg-[#18181A] p-4 text-[12.5px] leading-relaxed text-[#F4F4F6] whitespace-pre-wrap break-words font-mono">
+              <pre className="scroll-contain size-full flex-1 rounded-squircle bg-code p-4 text-[12.5px] leading-relaxed text-code-ink whitespace-pre-wrap break-words font-mono">
                 {textContent}
               </pre>
             )}

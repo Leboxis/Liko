@@ -49,7 +49,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'relative z-10 flex-1 min-h-[36px] px-2.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5',
+              'focus-ring relative z-10 flex-1 min-h-[36px] px-2.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5',
               active ? 'text-ink' : 'text-ink-secondary',
             )}
           >

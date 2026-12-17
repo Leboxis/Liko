@@ -37,7 +37,7 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
   return (
     <div className="flex flex-col gap-4 px-3 pt-3 pb-28">
       {/* Identity Card */}
-      <section className="rounded-[20px] border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+      <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Avatar className="size-13">
@@ -75,7 +75,7 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
         <span className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Espaces & Outils
         </span>
-        <div className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+        <div className="overflow-hidden rounded-sheet border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
           <HubRow
             icon={<IconClock size={20} stroke={1.75} className="text-[var(--accent-blue)]" />}
             iconBg="bg-[var(--badge-blue-bg)]"
@@ -94,8 +94,8 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
           />
           <Separator />
           <HubRow
-            icon={<IconTrash size={20} stroke={1.75} className="text-[#EF4444]" />}
-            iconBg="bg-[#EF4444]/12"
+            icon={<IconTrash size={20} stroke={1.75} className="text-danger" />}
+            iconBg="bg-danger-soft"
             title="Corbeille"
             subtitle="Restaurer ou supprimer définitivement"
             badge={trashCount > 0 ? String(trashCount) : undefined}
@@ -128,7 +128,7 @@ function HubRow({
       onClick={onClick}
       className="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left active:bg-surface-hover transition-colors cursor-pointer"
     >
-      <span className={`flex size-10 shrink-0 items-center justify-center rounded-[12px] ${iconBg}`}>
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-sm ${iconBg}`}>
         {icon}
       </span>
       <div className="min-w-0 flex-1">

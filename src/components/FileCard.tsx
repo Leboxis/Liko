@@ -182,7 +182,7 @@ export const FileCard = memo(function FileCard({
         }
       }}
       className={cn(
-        'liko-card group relative flex h-full flex-col overflow-hidden rounded-[14px] border bg-surface transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer outline-none min-w-0',
+        'liko-card group relative flex h-full flex-col overflow-hidden rounded-squircle border bg-surface transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--user-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas min-w-0',
         selected ? 'border-[var(--user-accent)] bg-surface-active' : 'border-border-subtle',
       )}
     >
@@ -223,7 +223,7 @@ export const FileCard = memo(function FileCard({
         )}
 
         {item.is_favorite && (
-          <span className="pointer-events-none absolute left-1.5 top-1.5 flex items-center justify-center text-amber-400 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
+          <span className="pointer-events-none absolute left-1.5 top-1.5 flex items-center justify-center text-[var(--star-media)] drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
             <IconStarFilled size={13} />
           </span>
         )}
@@ -248,14 +248,14 @@ export const FileCard = memo(function FileCard({
               e.stopPropagation();
               onOpenActions(item);
             }}
-            className="absolute right-0.5 top-0.5 flex size-7 items-center justify-center rounded-full text-ink-secondary/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] active:scale-[0.9] transition-transform cursor-pointer"
+            className="hit-target hit-target-sm focus-ring absolute right-0.5 top-0.5 flex size-7 items-center justify-center rounded-full text-ink-secondary/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] active:scale-[0.9] transition-transform duration-[90ms] cursor-pointer"
           >
             <IconDotsVertical size={13} />
           </button>
         )}
 
         {showExtension && ext && resolvedCats.length === 0 && (
-          <span className="pointer-events-none absolute bottom-1 left-1 px-1 py-[1px] rounded-[4px] bg-canvas/85 text-[8.5px] font-semibold uppercase tracking-[0.04em] text-ink-secondary">
+          <span className="pointer-events-none absolute bottom-1 left-1 px-1 py-[1px] rounded-[4px] bg-canvas/85 text-[9.5px] font-semibold uppercase tracking-[0.04em] text-ink-secondary">
             {ext}
           </span>
         )}
@@ -265,7 +265,7 @@ export const FileCard = memo(function FileCard({
             {resolvedCats.slice(0, 1).map((cat) => (
               <span
                 key={cat.id}
-                className="px-1.5 py-[1px] rounded-full text-[8px] leading-[10px] font-medium truncate min-w-0 bg-black/65 text-white"
+                className="px-1.5 py-[1px] rounded-full text-[9px] leading-[11px] font-medium truncate min-w-0 bg-black/65 text-white"
                 style={{
                   borderLeft: `2px solid ${cat.color || 'var(--user-accent)'}`,
                 }}
@@ -277,7 +277,7 @@ export const FileCard = memo(function FileCard({
         )}
 
         {(quality || dur) && (
-          <span className="pointer-events-none absolute bottom-1 right-1 px-1 py-[1px] rounded-[4px] bg-black/70 text-[8.5px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
+          <span className="pointer-events-none absolute bottom-1 right-1 px-1 py-[1px] rounded-[4px] bg-black/70 text-[9.5px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
             {quality && <span className="font-bold">{quality}</span>}
             {quality && dur && <span className="opacity-45">·</span>}
             {dur && <span>{dur}</span>}
@@ -286,14 +286,14 @@ export const FileCard = memo(function FileCard({
       </div>
 
       <div className="px-1.5 pt-1 pb-1 min-w-0 text-center">
-        <div className="text-[11.5px] font-medium text-ink truncate leading-[1.15]" title={item.name}>
+        <div className="text-[12px] font-medium text-ink truncate leading-[1.2]" title={item.name}>
           {item.name}
         </div>
         {showSize && (
           <div
             data-testid="file-card-size"
             aria-hidden={isDir ? true : undefined}
-            className="mt-[1px] text-[9px] leading-[1.1] text-ink-muted tabular-data truncate text-center"
+            className="mt-[1px] text-[10px] leading-[1.15] text-ink-muted tabular-data truncate text-center"
           >
             {!isDir ? formatBytes(item.size) : '\u00A0'}
           </div>

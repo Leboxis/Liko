@@ -28,7 +28,7 @@ export const PinnedSpacesBar = memo(function PinnedSpacesBar({
         return (
           <div
             key={sp.folder_id}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border pl-2.5 pr-1.5 py-1 text-[12px] font-medium transition-colors ${
+            className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border pl-2.5 pr-1.5 py-1.5 text-[12.5px] font-medium transition-colors ${
               active
                 ? 'border-[var(--user-accent)]/40 bg-[var(--user-accent)]/14 text-ink'
                 : 'border-border-subtle bg-surface text-ink'
@@ -37,7 +37,7 @@ export const PinnedSpacesBar = memo(function PinnedSpacesBar({
             <button
               type="button"
               onClick={() => onOpenFolder(sp.folder_id, sp.label)}
-              className="flex items-center gap-1.5 max-w-[110px] cursor-pointer"
+              className="focus-ring flex items-center gap-1.5 max-w-[110px] cursor-pointer"
             >
               <IconFolderFilled size={13} style={{ color: sp.color || 'var(--user-accent)' }} />
               <span className="truncate">{sp.label}</span>
@@ -46,7 +46,7 @@ export const PinnedSpacesBar = memo(function PinnedSpacesBar({
               type="button"
               aria-label={`Désépingler ${sp.label}`}
               onClick={() => onUnpin(sp.folder_id)}
-              className="flex size-4 items-center justify-center rounded-full text-ink-muted active:text-ink cursor-pointer"
+              className="focus-ring flex size-6 items-center justify-center rounded-full text-ink-muted active:text-ink cursor-pointer"
             >
               <IconX size={10} />
             </button>

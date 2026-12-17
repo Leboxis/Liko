@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { IconCloudLock, IconKey, IconLoader2 } from '@tabler/icons-react';
+import { IconCloudLock, IconKey } from '@tabler/icons-react';
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Spinner } from '@/components/ui/spinner';
 import { api } from '@/lib/tauri';
 import { useDriveStore } from '@/stores/driveStore';
 
@@ -48,10 +49,10 @@ export function TokenOnboardingModal() {
         initial={{ opacity: 0, y: 14, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-        className="w-full max-w-[350px] rounded-[24px] border border-border-default bg-surface p-6 shadow-[var(--shadow-popover)]"
+        className="w-full max-w-[350px] rounded-shell border border-border-default bg-surface p-6 shadow-[var(--shadow-popover)]"
       >
         <div className="flex items-center justify-between mb-4">
-          <div className="flex size-12 items-center justify-center rounded-[14px] bg-[var(--user-accent)]/14 text-[var(--user-accent)] border border-[var(--user-accent)]/25">
+          <div className="flex size-12 items-center justify-center rounded-squircle bg-[var(--user-accent)]/14 text-[var(--user-accent-text)] border border-[var(--user-accent)]/25">
             <IconCloudLock size={24} stroke={1.8} />
           </div>
           <Badge variant="pink">kDrive</Badge>
@@ -88,7 +89,7 @@ export function TokenOnboardingModal() {
           </label>
 
           {error && (
-            <p className="rounded-[10px] border border-[#EF4444]/25 bg-[#EF4444]/10 px-3 py-2 text-[12.5px] text-[#EF4444]">
+            <p className="rounded-control border border-danger-border bg-danger-soft px-3 py-2 text-[12.5px] text-danger" role="alert">
               {error}
             </p>
           )}
@@ -96,7 +97,7 @@ export function TokenOnboardingModal() {
           <Button type="submit" variant="accent" size="lg" disabled={submitting} className="mt-1 w-full">
             {submitting ? (
               <>
-                <IconLoader2 size={18} className="animate-spin" />
+                <Spinner size={18} label="Connexion en cours" />
                 Connexion…
               </>
             ) : (

@@ -12,9 +12,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
+import { TAG_COLOR_CHOICES } from '@/lib/palette';
 import type { Category } from '@/lib/tauri';
 
-const CAT_COLORS = ['#FF007A', '#008AFD', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#06B6D4'];
 const ORDER_STORAGE_KEY = 'liko-category-order';
 
 function loadSavedOrder(): number[] {
@@ -54,7 +54,7 @@ export const CategoryView = memo(function CategoryView({
   >(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [name, setName] = useState('');
-  const [color, setColor] = useState(CAT_COLORS[0]);
+  const [color, setColor] = useState(TAG_COLOR_CHOICES[0]);
   const [saving, setSaving] = useState(false);
 
   const orderedCategories = useMemo(() => {
@@ -95,14 +95,14 @@ export const CategoryView = memo(function CategoryView({
 
   const openCreate = () => {
     setName('');
-    setColor(CAT_COLORS[0]);
+    setColor(TAG_COLOR_CHOICES[0]);
     setConfirmDelete(false);
     setDrawerMode({ kind: 'create' });
   };
 
   const openEdit = (cat: Category) => {
     setName(cat.name);
-    setColor(cat.color || CAT_COLORS[0]);
+    setColor(cat.color || TAG_COLOR_CHOICES[0]);
     setConfirmDelete(false);
     setDrawerMode({ kind: 'edit', cat });
   };
@@ -147,7 +147,7 @@ export const CategoryView = memo(function CategoryView({
       </div>
 
       {selectedIds.length >= 2 && (
-        <div className="flex items-center justify-between gap-2 rounded-[16px] border border-[var(--user-accent)]/30 bg-[var(--user-accent)]/10 px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-card border border-[var(--user-accent)]/30 bg-[var(--user-accent)]/10 px-3.5 py-2.5">
           <span className="text-[13px] font-medium text-ink tabular-data">
             {selectedIds.length} catégories sélectionnées
           </span>
@@ -164,7 +164,7 @@ export const CategoryView = memo(function CategoryView({
 
       {orderedCategories.length === 0 ? (
         <div className="flex min-h-[52dvh] flex-col items-center justify-center gap-3 pb-20 text-center text-ink-secondary">
-          <div className="flex size-14 items-center justify-center rounded-[18px] bg-tray border border-border-subtle text-ink-secondary">
+          <div className="flex size-14 items-center justify-center rounded-md bg-tray border border-border-subtle text-ink-secondary">
             <IconTag size={26} stroke={1.65} />
           </div>
           <p className="text-[14px] font-medium">Aucune catégorie disponible.</p>
@@ -186,11 +186,11 @@ export const CategoryView = memo(function CategoryView({
                     onOpenCategory(cat.id);
                   }
                 }}
-                className="relative flex min-h-[104px] flex-col justify-between rounded-[16px] border border-border-subtle bg-surface p-3 shadow-[var(--shadow-card)] transition-transform duration-[90ms] active:scale-[0.97] cursor-pointer overflow-hidden"
+                className="relative flex min-h-[104px] flex-col justify-between rounded-card border border-border-subtle bg-surface p-3 shadow-[var(--shadow-card)] transition-transform duration-[90ms] active:scale-[0.97] cursor-pointer overflow-hidden"
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <span
-                    className="flex size-8 items-center justify-center rounded-[10px]"
+                    className="flex size-8 items-center justify-center rounded-control"
                     style={{ backgroundColor: `${catColor}22`, color: catColor }}
                   >
                     <IconTag size={16} stroke={1.9} />
@@ -206,7 +206,7 @@ export const CategoryView = memo(function CategoryView({
                           e.stopPropagation();
                           moveCategory(cat.id, -1);
                         }}
-                        className="flex size-7 items-center justify-center rounded-full bg-tray text-ink disabled:opacity-30 cursor-pointer"
+                        className="hit-target focus-ring flex size-7 items-center justify-center rounded-full bg-tray text-ink disabled:opacity-30 cursor-pointer"
                       >
                         <IconArrowLeft size={14} />
                       </button>
@@ -218,7 +218,7 @@ export const CategoryView = memo(function CategoryView({
                           e.stopPropagation();
                           moveCategory(cat.id, 1);
                         }}
-                        className="flex size-7 items-center justify-center rounded-full bg-tray text-ink disabled:opacity-30 cursor-pointer"
+                        className="hit-target focus-ring flex size-7 items-center justify-center rounded-full bg-tray text-ink disabled:opacity-30 cursor-pointer"
                       >
                         <IconArrowRight size={14} />
                       </button>
@@ -232,7 +232,7 @@ export const CategoryView = memo(function CategoryView({
                           e.stopPropagation();
                           toggleCross(cat.id);
                         }}
-                        className={`flex size-6 items-center justify-center rounded-[7px] border transition-colors cursor-pointer ${
+                        className={`hit-target focus-ring flex size-6 items-center justify-center rounded-[7px] border transition-colors cursor-pointer ${
                           isSelected
                             ? 'border-transparent bg-[var(--user-accent)] text-white'
                             : 'border-border-default bg-tray'
@@ -247,7 +247,7 @@ export const CategoryView = memo(function CategoryView({
                           e.stopPropagation();
                           openEdit(cat);
                         }}
-                        className="flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary active:text-ink cursor-pointer"
+                        className="hit-target focus-ring flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary active:text-ink cursor-pointer"
                       >
                         <IconEdit size={14} />
                       </button>
@@ -287,13 +287,13 @@ export const CategoryView = memo(function CategoryView({
               onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
             />
             <div className="flex items-center justify-between px-1.5 py-1">
-              {CAT_COLORS.map((c) => (
+              {TAG_COLOR_CHOICES.map((c) => (
                 <button
                   key={c}
                   type="button"
                   aria-label={`Couleur ${c}`}
                   onClick={() => setColor(c)}
-                  className={`size-8 rounded-full cursor-pointer transition-transform ${
+                  className={`hit-target focus-ring size-9 rounded-full cursor-pointer transition-transform duration-[90ms] ${
                     color === c ? 'scale-105 ring-2 ring-ink ring-offset-2 ring-offset-surface' : ''
                   }`}
                   style={{ backgroundColor: c }}

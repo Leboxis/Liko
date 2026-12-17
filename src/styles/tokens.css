@@ -24,7 +24,7 @@
   /* --- Typography Ink --- */
   --ink-primary: #111113;
   --ink-secondary: #525866;
-  --ink-muted: #7B818F;
+  --ink-muted: #5F6673;
   --ink-inverse: #FFFFFF;
 
   /* --- Interactive & Brand Accents --- */
@@ -47,13 +47,30 @@
   --accent-coral: #F5577A;
   --accent-emerald: #10B981;
 
+  --user-accent-ink: #FFFFFF;
+
+  /* --- Semantic Status --- */
+  --danger: #C81E1E;
+  --danger-soft: #FDECEC;
+  --danger-border: rgba(200, 30, 30, 0.26);
+  --success: #12703A;
+  --star: #B45309;
+  --star-media: #FBBF24;
+
+  /* --- Media & Code Surfaces --- */
+  --media-backdrop: #0B0B0D;
+  --media-ink: #FFFFFF;
+  --code-surface: #18181A;
+  --code-ink: #F4F4F6;
+  --code-border: rgba(255, 255, 255, 0.16);
+
   /* --- Semantic Pastel Badges --- */
-  --badge-purple-bg: #EFEAFF;   --badge-purple-ink: #6D4AFF;
-  --badge-green-bg: #E3F7EC;    --badge-green-ink: #15803D;
-  --badge-blue-bg: #E8F0FF;     --badge-blue-ink: #2563EB;
-  --badge-sky-bg: #EBF8FF;      --badge-sky-ink: #0284C7;
-  --badge-pink-bg: #FFEBF4;     --badge-pink-ink: #DB2777;
-  --badge-amber-bg: #FFF3E8;    --badge-amber-ink: #D97706;
+  --badge-purple-bg: #EFEAFF;   --badge-purple-ink: #5B34E8;
+  --badge-green-bg: #E3F7EC;    --badge-green-ink: #12703A;
+  --badge-blue-bg: #E8F0FF;     --badge-blue-ink: #1D4ED8;
+  --badge-sky-bg: #EBF8FF;      --badge-sky-ink: #0369A1;
+  --badge-pink-bg: #FFEBF4;     --badge-pink-ink: #BE185D;
+  --badge-amber-bg: #FFF3E8;    --badge-amber-ink: #92400E;
   --badge-neutral-bg: #F3F4F6;  --badge-neutral-ink: #52525B;
 
   /* --- Elevation Shadows --- */
@@ -65,8 +82,13 @@
 
   /* --- Concentric Border Radii --- */
   --radius-shell: 24px;
+  --radius-drawer: 24px;
+  --radius-xl: 22px;
+  --radius-sheet: 20px;
+  --radius-md: 18px;
   --radius-card: 16px;
   --radius-squircle: 14px;
+  --radius-sm: 12px;
   --radius-control: 10px;
   --radius-nav: 10px;
   --radius-chip: 8px;
@@ -77,6 +99,7 @@
   --font-sans: 'SF Pro Text', -apple-system, 'Inter', sans-serif;
   --font-display: 'SF Pro Display', -apple-system, 'Inter', sans-serif;
   --font-soft: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
 
   /* --- Motion Curves & Durations --- */
   --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
@@ -141,6 +164,14 @@
   --accent-blue-soft: rgba(56, 155, 255, 0.22);
   --stripe-muted-overlay: rgba(255, 255, 255, 0.07);
 
+  --accent-blue-vivid: #4CA2FF;
+  --accent-orange: #FF8A4C;
+  --accent-orange-soft: rgba(255, 138, 76, 0.16);
+  --accent-purple: #A78BFA;
+  --accent-purple-soft: rgba(167, 139, 250, 0.18);
+  --accent-coral: #FF7B96;
+  --accent-emerald: #34D399;
+
   --badge-purple-bg: rgba(139, 92, 246, 0.16);  --badge-purple-ink: #C4B5FD;
   --badge-green-bg: rgba(16, 185, 129, 0.15);   --badge-green-ink: #6EE7B7;
   --badge-blue-bg: rgba(59, 130, 246, 0.16);    --badge-blue-ink: #93C5FD;
@@ -153,6 +184,19 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--border-subtle);
   --shadow-popover: 0 18px 40px -6px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--border-default);
   --shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-fab-blue: 0 6px 18px rgba(0, 102, 255, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+
+  --danger: #FF8A80;
+  --danger-soft: rgba(255, 138, 128, 0.14);
+  --danger-border: rgba(255, 138, 128, 0.32);
+  --success: #6EE7B7;
+  --star: #FCD34D;
+  --star-media: #FBBF24;
+
+  --media-backdrop: #000000;
+  --code-surface: #101013;
+  --code-ink: #F4F4F6;
+  --code-border: rgba(255, 255, 255, 0.12);
 }
 
 @theme inline {
@@ -198,14 +242,34 @@
   --color-accent-orange: var(--accent-orange);
   --color-accent-purple: var(--accent-purple);
   --color-accent-pink: var(--accent-pink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-success: var(--success);
+  --color-star: var(--star);
+  --color-star-media: var(--star-media);
+  --color-media: var(--media-backdrop);
+  --color-media-ink: var(--media-ink);
+  --color-code: var(--code-surface);
+  --color-code-ink: var(--code-ink);
+  --color-code-border: var(--code-border);
 
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-soft: var(--font-soft);
+  --font-mono: var(--font-mono);
 
   --radius-shell: var(--radius-shell);
+  --radius-drawer: var(--radius-drawer);
+  --radius-xl: var(--radius-xl);
+  --radius-sheet: var(--radius-sheet);
+  --radius-md: var(--radius-md);
   --radius-card: var(--radius-card);
+  --radius-squircle: var(--radius-squircle);
+  --radius-sm: var(--radius-sm);
   --radius-control: var(--radius-control);
+  --radius-chip: var(--radius-chip);
+  --radius-pill: var(--radius-pill);
 }
 
 .tabular-data {

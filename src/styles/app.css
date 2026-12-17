@@ -139,3 +139,42 @@ button,
     background-color: var(--bg-surface-hover);
   }
 }
+
+/* 44pt hit area for icon controls whose visual box stays smaller */
+.hit-target {
+  --hit-size: 44px;
+  position: relative;
+}
+
+.hit-target-sm {
+  --hit-size: 36px;
+}
+
+.hit-target::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--hit-size));
+  height: max(100%, var(--hit-size));
+  transform: translate(-50%, -50%);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--user-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [class*='active:scale']:active {
+    transform: none !important;
+  }
+}

@@ -36,7 +36,7 @@ const DrawerContent = React.forwardRef<
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[88dvh] flex-col rounded-t-[24px] border-t border-border-default bg-surface text-ink shadow-[var(--shadow-popover)] outline-none safe-bottom',
+        'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[88dvh] flex-col rounded-t-drawer border-t border-border-default bg-surface text-ink shadow-[var(--shadow-popover)] outline-none safe-bottom',
         className,
       )}
       {...props}
@@ -53,7 +53,7 @@ const DrawerHeader = ({ className, children, ...props }: React.HTMLAttributes<HT
     {children}
     <DrawerPrimitive.Close
       aria-label="Fermer"
-      className="absolute right-4 top-1.5 flex size-8 items-center justify-center rounded-full bg-tray text-ink-secondary active:scale-90 transition-transform cursor-pointer"
+      className="absolute right-3 top-1 flex size-9 items-center justify-center rounded-full bg-tray text-ink-secondary active:scale-90 transition-transform duration-[90ms] cursor-pointer hit-target focus-ring"
     >
       <IconX size={16} stroke={2} />
     </DrawerPrimitive.Close>

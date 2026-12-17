@@ -11,17 +11,8 @@ import {
 } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
+import { FOLDER_COLOR_CHOICES } from '@/lib/palette';
 import { api, type FileItem } from '@/lib/tauri';
-
-const FOLDER_COLORS = [
-  '#FF007A',
-  '#008AFD',
-  '#10B981',
-  '#F59E0B',
-  '#8B5CF6',
-  '#EF4444',
-  '#64748B',
-];
 
 export function PromptModal({
   open,
@@ -97,7 +88,7 @@ export function FolderColorModal({
           <DrawerTitle>Couleur — {folder?.name}</DrawerTitle>
         </DrawerHeader>
         <div className="flex flex-wrap justify-center gap-3 px-5 pb-7 pt-2">
-          {FOLDER_COLORS.map((c) => (
+          {FOLDER_COLOR_CHOICES.map((c) => (
             <button
               key={c}
               type="button"
@@ -168,7 +159,7 @@ export function FolderPickerModal({
               type="button"
               aria-label="Dossier parent"
               onClick={() => setTrail((prev) => prev.slice(0, -1))}
-              className="flex min-h-[46px] items-center gap-3 rounded-[12px] border border-border-default bg-surface px-3 text-left text-[13px] font-medium text-ink-secondary cursor-pointer"
+              className="flex min-h-[46px] items-center gap-3 rounded-sm border border-border-default bg-surface px-3 text-left text-[13px] font-medium text-ink-secondary cursor-pointer"
             >
               <IconArrowUp size={18} />
               <span className="truncate">Remonter depuis {currentName}</span>
@@ -179,7 +170,7 @@ export function FolderPickerModal({
               key={dir.id}
               type="button"
               onClick={() => setTrail((prev) => [...prev, { id: dir.id, name: dir.name }])}
-              className="flex min-h-[46px] items-center gap-3 rounded-[12px] border border-border-subtle bg-tray px-3 text-left text-[14px] font-medium text-ink cursor-pointer"
+              className="flex min-h-[46px] items-center gap-3 rounded-sm border border-border-subtle bg-tray px-3 text-left text-[14px] font-medium text-ink cursor-pointer"
             >
               <IconFolderFilled size={20} style={{ color: dir.color || 'var(--user-accent)' }} />
               <span className="truncate">{dir.name}</span>
@@ -282,7 +273,7 @@ export function ConfirmDuplicateUploadModal({
             {duplicateNames.length} fichier(s) existent déjà dans « {targetFolderName} ».
           </DialogDescription>
         </DialogHeader>
-        <div className="mt-3 max-h-[120px] overflow-y-auto rounded-[12px] border border-border-subtle bg-tray p-2.5 text-[12px] text-ink-secondary">
+        <div className="mt-3 max-h-[120px] overflow-y-auto rounded-sm border border-border-subtle bg-tray p-2.5 text-[12px] text-ink-secondary">
           {duplicateNames.slice(0, 6).map((n) => (
             <div key={n} className="truncate py-0.5">
               • {n}

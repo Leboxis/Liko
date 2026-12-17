@@ -127,11 +127,11 @@ export const FileList = memo(function FileList({
               else onOpen(item);
             }
           }}
-          className={`liko-list-row flex min-h-[60px] min-w-0 items-center gap-3 rounded-[14px] border bg-surface px-2.5 py-2 active:scale-[0.985] transition-transform cursor-pointer ${
+          className={`liko-list-row flex min-h-[60px] min-w-0 items-center gap-3 rounded-squircle border bg-surface px-2.5 py-2 active:scale-[0.985] transition-transform duration-[90ms] cursor-pointer focus-ring ${
             isSelected ? 'border-[var(--user-accent)] bg-surface-active' : 'border-border-subtle'
           }`}
         >
-          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-tray">
+          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-control bg-tray">
             {hasThumb ? (
               <img
                 src={thumbUrl(item.id, kind === 'image', inTrash, thumbSize)}
@@ -149,7 +149,7 @@ export const FileList = memo(function FileList({
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="truncate text-[14px] font-medium text-ink">{item.name}</span>
               {item.is_favorite && (
-                <IconStarFilled size={12} className="shrink-0 text-[#FBBF24]" />
+                <IconStarFilled size={12} className="shrink-0 text-star" />
               )}
             </div>
             <div className="flex items-center gap-2 min-w-0">
@@ -204,7 +204,7 @@ export const FileList = memo(function FileList({
     return (
       <div className="flex flex-col gap-2 px-3 pt-3 pb-28">
         {Array.from({ length: 8 }).map((_, idx) => (
-          <Skeleton key={idx} className="h-[60px] w-full rounded-[14px]" />
+          <Skeleton key={idx} className="h-[60px] w-full rounded-squircle" />
         ))}
       </div>
     );
@@ -223,7 +223,7 @@ export const FileList = memo(function FileList({
               : IconFolderOff;
     return (
       <div className="flex min-h-[56dvh] flex-1 flex-col items-center justify-center gap-3 px-6 pb-24 text-center">
-        <div className="flex size-14 items-center justify-center rounded-[18px] bg-tray border border-border-subtle text-ink-secondary">
+        <div className="flex size-14 items-center justify-center rounded-md bg-tray border border-border-subtle text-ink-secondary">
           <EmptyIcon size={26} stroke={1.65} />
         </div>
         <p className="text-[14px] font-medium text-ink-secondary">{emptyLabel}</p>

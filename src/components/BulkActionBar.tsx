@@ -54,7 +54,7 @@ export const BulkActionBar = memo(function BulkActionBar({
         initial={{ opacity: 0, y: 18, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 18, scale: 0.96 }}
-        className="liko-dock-glass fixed inset-x-3 bottom-[84px] z-30 mx-auto flex max-w-[366px] flex-col gap-2 rounded-[22px] border border-border-default p-2.5"
+        className="liko-dock-glass fixed inset-x-3 bottom-[84px] z-30 mx-auto flex max-w-[366px] flex-col gap-2 rounded-xl border border-border-default p-2.5"
       >
         <div className="flex items-center justify-between px-1.5">
           <span className="text-[12.5px] font-semibold text-ink tabular-data">
@@ -74,7 +74,7 @@ export const BulkActionBar = memo(function BulkActionBar({
               type="button"
               aria-label="Annuler la sélection"
               onClick={onClear}
-              className="flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary active:scale-95 cursor-pointer"
+              className="hit-target focus-ring flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary active:scale-95 transition-transform duration-[90ms] cursor-pointer"
             >
               <IconX size={14} />
             </button>
@@ -149,12 +149,12 @@ function BulkBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[12px] py-1.5 active:scale-90 transition-transform cursor-pointer ${
-        destructive ? 'text-[#EF4444]' : 'text-ink'
+      className={`flex min-h-[46px] flex-1 flex-col items-center justify-center gap-0.5 rounded-sm py-1.5 active:scale-90 transition-transform duration-[90ms] cursor-pointer focus-ring ${
+        destructive ? 'text-danger' : 'text-ink'
       }`}
     >
       {icon}
-      <span className="text-[9.5px] font-medium leading-tight">{label}</span>
+      <span className="text-[10px] font-medium leading-tight">{label}</span>
     </button>
   );
 }

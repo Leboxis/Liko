@@ -67,7 +67,7 @@ export const MobileHeader = memo(function MobileHeader({
                 type="button"
                 aria-label="Retour"
                 onClick={onBack}
-                className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink active:scale-[0.92] active:bg-surface-hover transition-transform cursor-pointer"
+                className="hit-target focus-ring flex size-10 shrink-0 items-center justify-center rounded-full text-ink active:scale-[0.92] active:bg-surface-hover transition-transform duration-[90ms] cursor-pointer"
               >
                 <IconChevronLeft size={22} stroke={1.9} />
               </button>
@@ -90,7 +90,7 @@ export const MobileHeader = memo(function MobileHeader({
                 type="button"
                 aria-label="Rechercher"
                 onClick={onOpenSearch}
-                className="flex size-10 items-center justify-center rounded-full bg-tray border border-border-default text-ink active:scale-[0.94] transition-transform cursor-pointer"
+                className="hit-target focus-ring flex size-10 items-center justify-center rounded-full bg-tray border border-border-default text-ink active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer"
               >
                 <IconSearch size={18} stroke={1.85} />
               </button>
@@ -101,9 +101,9 @@ export const MobileHeader = memo(function MobileHeader({
                 aria-label="Options d’affichage"
                 onClick={() => setMenuOpen(true)}
                 className={cn(
-                  'relative flex size-10 items-center justify-center rounded-full border active:scale-[0.94] transition-transform cursor-pointer',
+                  'hit-target focus-ring relative flex size-10 items-center justify-center rounded-full border active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer',
                   hasActiveFilters || selecting
-                    ? 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/40 text-[var(--user-accent)]'
+                    ? 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/40 text-[var(--user-accent-text)]'
                     : 'bg-tray border-border-default text-ink',
                 )}
               >
@@ -158,7 +158,7 @@ export const MobileHeader = memo(function MobileHeader({
             )}
             {onRandomMedia && (
               <MenuRow
-                icon={<IconDice5 size={19} className={pickingRandom ? 'animate-spin' : undefined} />}
+                icon={<IconDice5 size={19} className={pickingRandom ? 'animate-pulse' : undefined} />}
                 label="Ouvrir un média aléatoire"
                 onClick={() => {
                   setMenuOpen(false);
@@ -205,11 +205,11 @@ function MenuRow({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex min-h-[48px] w-full items-center gap-3 rounded-[14px] px-3.5 text-[14.5px] font-medium active:bg-surface-hover transition-colors cursor-pointer',
-        destructive ? 'text-[#EF4444]' : accent ? 'text-[var(--user-accent)]' : 'text-ink',
+        'focus-ring flex min-h-[48px] w-full items-center gap-3 rounded-squircle px-3.5 text-[14.5px] font-medium active:bg-surface-hover transition-colors cursor-pointer',
+        destructive ? 'text-danger' : accent ? 'text-[var(--user-accent-text)]' : 'text-ink',
       )}
     >
-      <span className={destructive ? 'text-[#EF4444]' : accent ? 'text-[var(--user-accent)]' : 'text-ink-secondary'}>
+      <span className={destructive ? 'text-danger' : accent ? 'text-[var(--user-accent-text)]' : 'text-ink-secondary'}>
         {icon}
       </span>
       <span>{label}</span>
