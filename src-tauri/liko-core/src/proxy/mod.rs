@@ -133,10 +133,18 @@ impl MediaProxy {
     }
 
     pub fn url_for_file(&self, file_id: u64, mode: &str) -> String {
-        format!(
-            "http://127.0.0.1:{}/media/{}?nonce={}&mode={}",
-            self.port, file_id, self.nonce, mode
-        )
+        #[cfg(target_os = "ios")]
+        {
+            let _ = (&self.port, &self.nonce);
+            format!("kdrive-media://localhost/{file_id}?mode={mode}")
+        }
+        #[cfg(not(target_os = "ios"))]
+        {
+            format!(
+                "http://127.0.0.1:{}/media/{}?nonce={}&mode={}",
+                self.port, file_id, self.nonce, mode
+            )
+        }
     }
 
     pub async fn probe_video_meta(&self, _file_id: u64) -> Option<VideoMeta> {

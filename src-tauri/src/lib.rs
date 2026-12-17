@@ -87,6 +87,121 @@ pub fn run() {
                 }
             });
         })
+        .register_asynchronous_uri_scheme_protocol("kdrive-media", |ctx, req, responder| {
+            let app = ctx.app_handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let respond = |result: Result<tauri::http::Response<Vec<u8>>, tauri::http::Error>| {
+                    if let Ok(resp) = result {
+                        responder.respond(resp);
+                    }
+                };
+                let uri = req.uri().to_string();
+                let parsed = url::Url::parse(&uri)
+                    .or_else(|_| url::Url::parse(&format!("http://kdrive-media.localhost{uri}")))
+                    .ok();
+                let file_id = parsed
+                    .as_ref()
+                    .and_then(|u| u.path().trim_start_matches('/').parse::<u64>().ok());
+                let mode = parsed
+                    .as_ref()
+                    .and_then(|u| {
+                        u.query_pairs()
+                            .find(|(k, _)| k == "mode")
+                            .map(|(_, v)| v.to_string())
+                    })
+                    .unwrap_or_else(|| "download".to_string());
+                let Some(fid) = file_id else {
+                    respond(tauri::http::Response::builder().status(400).body(Vec::new()));
+                    return;
+                };
+                let state = app.state::<AppState>();
+                let Some(token) = state.client.token() else {
+                    respond(tauri::http::Response::builder().status(401).body(Vec::new()));
+                    return;
+                };
+                let endpoint = match mode.as_str() {
+                    "preview" => format!(
+                        "{}/3/drive/{}/files/{}/preview",
+                        state.client.base_url(),
+                        liko_core::DRIVE_ID,
+                        fid
+                    ),
+                    _ => format!(
+                        "{}/3/drive/{}/files/{}/download",
+                        state.client.base_url(),
+                        liko_core::DRIVE_ID,
+                        fid
+                    ),
+                };
+                let is_head = req.method().as_str() == "HEAD";
+                let method = if is_head {
+                    liko_core::reqwest::Method::HEAD
+                } else {
+                    liko_core::reqwest::Method::GET
+                };
+                let mut upstream_req = state
+                    .client
+                    .http()
+                    .request(method, &endpoint)
+                    .bearer_auth(token);
+                if let Some(range) = req.headers().get("range").and_then(|v| v.to_str().ok()) {
+                    upstream_req = upstream_req.header("Range", range);
+                }
+                let upstream = match upstream_req.send().await {
+                    Ok(r) => r,
+                    Err(_) => {
+                        respond(tauri::http::Response::builder().status(502).body(Vec::new()));
+                        return;
+                    }
+                };
+                let status = upstream.status().as_u16();
+                let raw_ct = upstream
+                    .headers()
+                    .get("content-type")
+                    .and_then(|v| v.to_str().ok())
+                    .unwrap_or("application/octet-stream");
+                let mime = raw_ct
+                    .split(';')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_ascii_lowercase();
+                let is_media = mime.starts_with("video/")
+                    || mime.starts_with("audio/")
+                    || mime.starts_with("image/")
+                    || mime == "application/pdf";
+                let content_type = if is_media {
+                    raw_ct.to_string()
+                } else {
+                    "application/octet-stream".to_string()
+                };
+                #[cfg(debug_assertions)]
+                let cors = "*";
+                #[cfg(not(debug_assertions))]
+                let cors = "http://tauri.localhost";
+                let mut builder = tauri::http::Response::builder()
+                    .status(status)
+                    .header("Accept-Ranges", "bytes")
+                    .header("Content-Type", content_type)
+                    .header("Access-Control-Allow-Origin", cors)
+                    .header("Cache-Control", "private, max-age=300");
+                for hdr in ["content-length", "content-range", "etag", "last-modified"] {
+                    if let Some(val) = upstream.headers().get(hdr) {
+                        builder = builder.header(hdr, val.as_bytes());
+                    }
+                }
+                if is_head {
+                    respond(builder.body(Vec::new()));
+                    return;
+                }
+                match upstream.bytes().await {
+                    Ok(bytes) => respond(builder.body(bytes.to_vec())),
+                    Err(_) => {
+                        respond(tauri::http::Response::builder().status(502).body(Vec::new()));
+                    }
+                }
+            });
+        })
         .setup(|app| {
             let data_dir = app
                 .path()
