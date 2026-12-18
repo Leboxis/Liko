@@ -50,7 +50,7 @@ export const SettingsView = memo(function SettingsView() {
         <span className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Fluidité & Animations
         </span>
-        <div className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)] flex flex-col gap-3">
+        <div className="rounded-sheet border liko-glass-card p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <IconSparkles size={18} style={{ color: 'var(--user-accent)' }} />
@@ -85,7 +85,7 @@ export const SettingsView = memo(function SettingsView() {
         <span className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Apparence
         </span>
-        <div className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)] flex flex-col gap-3.5">
+        <div className="rounded-sheet border liko-glass-card p-4 flex flex-col gap-3.5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[14.5px] font-medium text-ink">Thème Sombre / Clair</p>
@@ -126,7 +126,7 @@ export const SettingsView = memo(function SettingsView() {
         <span className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Affichage des fichiers
         </span>
-        <div className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)] flex flex-col gap-3.5">
+        <div className="rounded-sheet border liko-glass-card p-4 flex flex-col gap-3.5">
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-medium text-ink">Format des vignettes</span>
             <SegmentedControl
@@ -172,7 +172,7 @@ export const SettingsView = memo(function SettingsView() {
         <span className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Cache & Compte
         </span>
-        <div className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)] flex flex-col gap-3">
+        <div className="rounded-sheet border liko-glass-card p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[14px] font-medium text-ink">Cache des vignettes</p>

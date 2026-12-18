@@ -14,6 +14,10 @@
   --bg-input: #EEEDE8;
   --bg-glass: rgba(244, 243, 239, 0.84);
   --bg-dock: rgba(249, 248, 245, 0.82);
+  --bg-glass-card: rgba(255, 255, 255, 0.45);
+  --border-glass-card: rgba(255, 255, 255, 0.65);
+  --shadow-glass-card: 0 4px 10px rgba(0, 0, 0, 0.1);
+  --bg-glass-inset: rgba(255, 255, 255, 0.35);
 
   /* --- Borders (1px Hairline System) --- */
   --border-subtle: rgba(0, 0, 0, 0.06);
@@ -145,6 +149,10 @@
   --bg-input: #1E1F23;
   --bg-glass: rgba(24, 24, 26, 0.84);
   --bg-dock: rgba(30, 31, 35, 0.80);
+  --bg-glass-card: rgba(34, 35, 39, 0.5);
+  --border-glass-card: rgba(255, 255, 255, 0.14);
+  --shadow-glass-card: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --bg-glass-inset: rgba(255, 255, 255, 0.06);
 
   --border-subtle: rgba(255, 255, 255, 0.07);
   --border-default: rgba(255, 255, 255, 0.11);

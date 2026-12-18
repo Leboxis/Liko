@@ -198,13 +198,13 @@ export const FileCard = memo(function FileCard({
         }
       }}
       className={cn(
-        'liko-card liko-glass group relative flex h-full flex-col overflow-hidden rounded-squircle border transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--user-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas min-w-0',
-        selected ? 'border-[var(--user-accent)] [--glass-bg:var(--bg-surface-active)]' : 'border-border-subtle',
+        'liko-card liko-glass-card group relative flex h-full flex-col overflow-hidden rounded-xl border p-2.5 transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--user-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas min-w-0',
+        selected ? '[--glass-bg:var(--bg-surface-active)] [--glass-border:var(--user-accent)]' : '',
       )}
     >
       <div
         className={cn(
-          'relative flex w-full shrink-0 items-center justify-center overflow-hidden',
+          'relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-sm bg-[var(--bg-glass-inset)]',
           aspectClass,
         )}
       >
@@ -301,7 +301,7 @@ export const FileCard = memo(function FileCard({
         )}
       </div>
 
-      <div className="px-2 pt-1.5 pb-1.5 min-w-0 text-center">
+      <div className="px-1 pt-2 pb-0.5 min-w-0 text-center">
         <div className="text-[13px] font-medium text-ink truncate leading-[1.25]" title={item.name}>
           {item.name}
         </div>
