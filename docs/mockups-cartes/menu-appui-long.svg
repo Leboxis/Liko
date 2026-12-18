@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="1000" viewBox="0 0 1280 1000" font-family="'DejaVu Sans', Inter, sans-serif">
+  <defs>
+    <filter id="sheetShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="-4" stdDeviation="12" flood-color="#000000" flood-opacity="0.25"/></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#EBF8FF"/><stop offset="100%" stop-color="#CCEAFF"/></linearGradient>
+    <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#000000" stop-opacity="0"/><stop offset="100%" stop-color="#000000" stop-opacity="0.6"/></linearGradient>
+    <radialGradient id="blobPink"><stop offset="0%" stop-color="#FF007A" stop-opacity="0.3"/><stop offset="100%" stop-color="#FF007A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blobBlue"><stop offset="0%" stop-color="#008AFD" stop-opacity="0.28"/><stop offset="100%" stop-color="#008AFD" stop-opacity="0"/></radialGradient>
+    
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3 1.1-6.5L2.6 9.3l6.5-.9z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3H4a1 1 0 0 0-1 1v7l9.6 9.6a2 2 0 0 0 2.8 0l5.2-5.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8a2.83 2.83 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></g></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6m0 0-3-3m3 3 3-3"/></g></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></g></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+  </defs>
+  <rect width="1280" height="1000" fill="#ECEBE6"/>
+  <text x="230" y="50" font-size="22" font-weight="700" fill="#111113" text-anchor="middle">Variante A — Aperçu large</text>
+  <text x="230" y="74" font-size="14" fill="#525866" text-anchor="middle">Grande vignette + nom dans le sheet</text>
+  <rect x="40" y="96" width="380" height="824" rx="44" fill="#1C1C1E"/>
+  <clipPath id="screen40"><rect x="50" y="106" width="360" height="804" rx="34"/></clipPath>
+  <g clip-path="url(#screen40)">
+    <rect x="50" y="106" width="360" height="804" fill="#F4F3EF"/>
+    <ellipse cx="90" cy="136" rx="260" ry="200" fill="url(#blobPink)"/>
+    <ellipse cx="390" cy="850" rx="260" ry="220" fill="url(#blobBlue)"/>
+    <rect x="62" y="118" width="162" height="122" rx="14" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.6"/><clipPath id="clipCard400"><rect x="62" y="118" width="162" height="122" rx="14"/></clipPath><g clip-path="url(#clipCard400)"><g transform="translate(62 118) scale(0.4438356164383562 0.44525547445255476)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><rect x="62" y="206" width="162" height="34" fill="url(#scrim)"/><text x="143" y="228" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">Plage.jpg</text><rect x="236" y="118" width="162" height="122" rx="14" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.6"/><clipPath id="clipCard401"><rect x="236" y="118" width="162" height="122" rx="14"/></clipPath><g clip-path="url(#clipCard401)"><g transform="translate(236 118) scale(0.4438356164383562 0.44525547445255476)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><rect x="236" y="206" width="162" height="34" fill="url(#scrim)"/><text x="317" y="228" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">Plage.jpg</text>
+    <rect x="50" y="106" width="360" height="804" fill="#000000" opacity="0.35"/>
+    <path d="M50 910 V420 A24 24 0 0 1 74 396 H386 A24 24 0 0 1 410 420 V910 Z" fill="#F9F8F5" filter="url(#sheetShadow)"/><clipPath id="clipA"><path d="M50 420 A24 24 0 0 1 74 396 H386 A24 24 0 0 1 410 420 V566 H50 Z"/></clipPath><g clip-path="url(#clipA)"><g transform="translate(50 396) scale(0.9863013698630136 0.6204379562043796)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><rect x="50" y="506" width="360" height="60" fill="url(#scrim)"/><rect x="210" y="404" width="40" height="4" rx="2" fill="#FFFFFF" opacity="0.7"/><text x="66" y="542" font-size="20" font-weight="600" fill="#FFFFFF">Plage.jpg</text><text x="66" y="562" font-size="14" fill="#FFFFFF" opacity="0.85">2,4 Mo · Image</text><line x1="66" y1="572" x2="394" y2="572" stroke="#E7E6E0" stroke-width="1"/><use href="#i-eye" xlink:href="#i-eye" x="70" y="584" width="22" height="22" color="#525866"/><text x="102" y="601" font-size="16" fill="#111113">Ouvrir</text><line x1="66" y1="618" x2="394" y2="618" stroke="#E7E6E0" stroke-width="1"/><use href="#i-star" xlink:href="#i-star" x="70" y="630" width="22" height="22" color="#525866"/><text x="102" y="647" font-size="16" fill="#111113">Favori</text><line x1="66" y1="664" x2="394" y2="664" stroke="#E7E6E0" stroke-width="1"/><use href="#i-tag" xlink:href="#i-tag" x="70" y="676" width="22" height="22" color="#525866"/><text x="102" y="693" font-size="16" fill="#111113">Tags</text><line x1="66" y1="710" x2="394" y2="710" stroke="#E7E6E0" stroke-width="1"/><use href="#i-edit" xlink:href="#i-edit" x="70" y="722" width="22" height="22" color="#525866"/><text x="102" y="739" font-size="16" fill="#111113">Renommer</text><line x1="66" y1="756" x2="394" y2="756" stroke="#E7E6E0" stroke-width="1"/><use href="#i-move" xlink:href="#i-move" x="70" y="768" width="22" height="22" color="#525866"/><text x="102" y="785" font-size="16" fill="#111113">Déplacer</text><line x1="66" y1="802" x2="394" y2="802" stroke="#E7E6E0" stroke-width="1"/><use href="#i-trash" xlink:href="#i-trash" x="70" y="814" width="22" height="22" color="#C81E1E"/><text x="102" y="831" font-size="16" fill="#C81E1E">Supprimer</text><rect x="66" y="854" width="328" height="40" rx="20" fill="#E7E6E0"/>
+  <text x="230" y="880" font-size="15" font-weight="600" fill="#111113" text-anchor="middle">Annuler</text>
+  </g>
+  <text x="640" y="50" font-size="22" font-weight="700" fill="#111113" text-anchor="middle">Variante B — Aperçu compact</text>
+  <text x="640" y="74" font-size="14" fill="#525866" text-anchor="middle">Vignette + nom en en-tête compact</text>
+  <rect x="450" y="96" width="380" height="824" rx="44" fill="#1C1C1E"/>
+  <clipPath id="screen450"><rect x="460" y="106" width="360" height="804" rx="34"/></clipPath>
+  <g clip-path="url(#screen450)">
+    <rect x="460" y="106" width="360" height="804" fill="#F4F3EF"/>
+    <ellipse cx="500" cy="136" rx="260" ry="200" fill="url(#blobPink)"/>
+    <ellipse cx="800" cy="850" rx="260" ry="220" fill="url(#blobBlue)"/>
+    <rect x="472" y="118" width="162" height="122" rx="14" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.6"/><clipPath id="clipCard4500"><rect x="472" y="118" width="162" height="122" rx="14"/></clipPath><g clip-path="url(#clipCard4500)"><g transform="translate(472 118) scale(0.4438356164383562 0.44525547445255476)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><rect x="472" y="206" width="162" height="34" fill="url(#scrim)"/><text x="553" y="228" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">Plage.jpg</text><rect x="646" y="118" width="162" height="122" rx="14" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.6"/><clipPath id="clipCard4501"><rect x="646" y="118" width="162" height="122" rx="14"/></clipPath><g clip-path="url(#clipCard4501)"><g transform="translate(646 118) scale(0.4438356164383562 0.44525547445255476)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><rect x="646" y="206" width="162" height="34" fill="url(#scrim)"/><text x="727" y="228" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">Plage.jpg</text>
+    <rect x="460" y="106" width="360" height="804" fill="#000000" opacity="0.35"/>
+    <path d="M460 910 V490 A24 24 0 0 1 484 466 H796 A24 24 0 0 1 820 490 V910 Z" fill="#F9F8F5" filter="url(#sheetShadow)"/><rect x="620" y="474" width="40" height="4" rx="2" fill="#C7C5C0"/><clipPath id="clipB"><rect x="476" y="490" width="72" height="72" rx="14"/></clipPath><g clip-path="url(#clipB)"><g transform="translate(476 490) scale(0.19726027397260273 0.26277372262773724)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><text x="564" y="520" font-size="18" font-weight="600" fill="#111113">Plage.jpg</text><text x="564" y="542" font-size="14" fill="#5F6673">2,4 Mo · Image</text><use href="#i-star" xlink:href="#i-star" x="780" y="496" width="20" height="20" color="#FBBF24"/><line x1="476" y1="572" x2="804" y2="572" stroke="#E7E6E0" stroke-width="1"/><use href="#i-eye" xlink:href="#i-eye" x="480" y="584" width="22" height="22" color="#525866"/><text x="512" y="601" font-size="16" fill="#111113">Ouvrir</text><line x1="476" y1="618" x2="804" y2="618" stroke="#E7E6E0" stroke-width="1"/><use href="#i-star" xlink:href="#i-star" x="480" y="630" width="22" height="22" color="#525866"/><text x="512" y="647" font-size="16" fill="#111113">Favori</text><line x1="476" y1="664" x2="804" y2="664" stroke="#E7E6E0" stroke-width="1"/><use href="#i-tag" xlink:href="#i-tag" x="480" y="676" width="22" height="22" color="#525866"/><text x="512" y="693" font-size="16" fill="#111113">Tags</text><line x1="476" y1="710" x2="804" y2="710" stroke="#E7E6E0" stroke-width="1"/><use href="#i-edit" xlink:href="#i-edit" x="480" y="722" width="22" height="22" color="#525866"/><text x="512" y="739" font-size="16" fill="#111113">Renommer</text><line x1="476" y1="756" x2="804" y2="756" stroke="#E7E6E0" stroke-width="1"/><use href="#i-move" xlink:href="#i-move" x="480" y="768" width="22" height="22" color="#525866"/><text x="512" y="785" font-size="16" fill="#111113">Déplacer</text><line x1="476" y1="802" x2="804" y2="802" stroke="#E7E6E0" stroke-width="1"/><use href="#i-trash" xlink:href="#i-trash" x="480" y="814" width="22" height="22" color="#C81E1E"/><text x="512" y="831" font-size="16" fill="#C81E1E">Supprimer</text><rect x="476" y="854" width="328" height="40" rx="20" fill="#E7E6E0"/>
+  <text x="640" y="880" font-size="15" font-weight="600" fill="#111113" text-anchor="middle">Annuler</text>
+  </g>
+  <text x="1050" y="50" font-size="22" font-weight="700" fill="#111113" text-anchor="middle">Variante C — Grille d'actions</text>
+  <text x="1050" y="74" font-size="14" fill="#525866" text-anchor="middle">Actions en grille d’icônes</text>
+  <rect x="860" y="96" width="380" height="824" rx="44" fill="#1C1C1E"/>
+  <clipPath id="screen860"><rect x="870" y="106" width="360" height="804" rx="34"/></clipPath>
+  <g clip-path="url(#screen860)">
+    <rect x="870" y="106" width="360" height="804" fill="#F4F3EF"/>
+    <ellipse cx="910" cy="136" rx="260" ry="200" fill="url(#blobPink)"/>
+    <ellipse cx="1210" cy="850" rx="260" ry="220" fill="url(#blobBlue)"/>
+    <rect x="882" y="118" width="162" height="122" rx="14" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.6"/><clipPath id="clipCard8600"><rect x="882" y="118" width="162" height="122" rx="14"/></clipPath><g clip-path="url(#clipCard8600)"><g transform="translate(882 118) scale(0.4438356164383562 0.44525547445255476)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><rect x="882" y="206" width="162" height="34" fill="url(#scrim)"/><text x="963" y="228" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">Plage.jpg</text><rect x="1056" y="118" width="162" height="122" rx="14" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.6"/><clipPath id="clipCard8601"><rect x="1056" y="118" width="162" height="122" rx="14"/></clipPath><g clip-path="url(#clipCard8601)"><g transform="translate(1056 118) scale(0.4438356164383562 0.44525547445255476)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><rect x="1056" y="206" width="162" height="34" fill="url(#scrim)"/><text x="1137" y="228" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">Plage.jpg</text>
+    <rect x="870" y="106" width="360" height="804" fill="#000000" opacity="0.35"/>
+    <path d="M870 910 V620 A24 24 0 0 1 894 596 H1206 A24 24 0 0 1 1230 620 V910 Z" fill="#F9F8F5" filter="url(#sheetShadow)"/><rect x="1030" y="604" width="40" height="4" rx="2" fill="#C7C5C0"/><clipPath id="clipC"><rect x="886" y="616" width="56" height="56" rx="14"/></clipPath><g clip-path="url(#clipC)"><g transform="translate(886 616) scale(0.15342465753424658 0.20437956204379562)">
+    <rect width="365" height="274" fill="url(#sky)"/>
+    <circle cx="285" cy="62" r="28" fill="#FBBF24"/>
+    <path d="M-10 274 L90 130 L220 274 Z" fill="#93C5FD"/>
+    <path d="M100 274 L260 116 L385 274 Z" fill="#008AFD"/>
+    <path d="M260 274 L355 182 L415 274 Z" fill="#0066FF"/>
+  </g></g><text x="954" y="640" font-size="17" font-weight="600" fill="#111113">Plage.jpg</text><text x="954" y="660" font-size="13" fill="#5F6673">2,4 Mo · Image</text><circle cx="938" cy="708" r="22" fill="#E8F0FF"/><use href="#i-eye" xlink:href="#i-eye" x="927" y="697" width="22" height="22" color="#1D4ED8"/><text x="938" y="748" font-size="13" fill="#111113" text-anchor="middle">Ouvrir</text><circle cx="1050" cy="708" r="22" fill="#FFF3E8"/><use href="#i-star" xlink:href="#i-star" x="1039" y="697" width="22" height="22" color="#B45309"/><text x="1050" y="748" font-size="13" fill="#111113" text-anchor="middle">Favori</text><circle cx="1162" cy="708" r="22" fill="#FFEBF4"/><use href="#i-tag" xlink:href="#i-tag" x="1151" y="697" width="22" height="22" color="#BE185D"/><text x="1162" y="748" font-size="13" fill="#111113" text-anchor="middle">Tags</text><circle cx="938" cy="796" r="22" fill="#F3F4F6"/><use href="#i-edit" xlink:href="#i-edit" x="927" y="785" width="22" height="22" color="#52525B"/><text x="938" y="836" font-size="13" fill="#111113" text-anchor="middle">Renommer</text><circle cx="1050" cy="796" r="22" fill="#E3F7EC"/><use href="#i-move" xlink:href="#i-move" x="1039" y="785" width="22" height="22" color="#12703A"/><text x="1050" y="836" font-size="13" fill="#111113" text-anchor="middle">Déplacer</text><circle cx="1162" cy="796" r="22" fill="#FDECEC"/><use href="#i-trash" xlink:href="#i-trash" x="1151" y="785" width="22" height="22" color="#C81E1E"/><text x="1162" y="836" font-size="13" fill="#C81E1E" text-anchor="middle">Supprimer</text><rect x="886" y="854" width="328" height="40" rx="20" fill="#E7E6E0"/>
+  <text x="1050" y="880" font-size="15" font-weight="600" fill="#111113" text-anchor="middle">Annuler</text>
+  </g>
+  <text x="640" y="962" font-size="16" fill="#525866" text-anchor="middle">Bottom sheet d’appui long · Actions : Ouvrir, Favori, Tags, Renommer, Déplacer, Supprimer</text>
+</svg>
