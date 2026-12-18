@@ -15,6 +15,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.1.22",
+          "date": "2026-12-18T11:16:15.430Z",
+          "localizedDescription": "0.1.22",
+          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.22/Liko-0.1.22.ipa",
+          "size": 5021607,
+          "minOSVersion": "18.0"
+        },
+        {
           "version": "0.1.21",
           "date": "2026-12-18T08:41:53.783Z",
           "localizedDescription": "0.1.21",
@@ -28,14 +36,6 @@
           "localizedDescription": "0.1.20",
           "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.20/Liko-0.1.20.ipa",
           "size": 5020247,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "0.1.19",
-          "date": "2026-12-18T06:44:03.345Z",
-          "localizedDescription": "0.1.19",
-          "downloadURL": "https://github.com/Leboxis/Liko/releases/download/v0.1.19/Liko-0.1.19.ipa",
-          "size": 5019809,
           "minOSVersion": "18.0"
         }
       ],
