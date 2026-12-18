@@ -204,7 +204,7 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
         onPointerUp={(e) => finishSlide(e, true)}
         onPointerCancel={(e) => finishSlide(e, false)}
         style={{ touchAction: 'none' }}
-        className="pointer-events-auto liko-dock-glass relative flex w-full max-w-[366px] items-center justify-between overflow-hidden rounded-full border border-border-strong p-[6px] select-none"
+        className="pointer-events-auto liko-dock-glass relative flex w-full max-w-[380px] items-center justify-between overflow-hidden rounded-full border border-border-strong p-[8px] select-none"
       >
         {/* iOS 26 Liquid Glass Sliding Lens Capsule */}
         <motion.span
@@ -249,18 +249,18 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
                 onSelect(id);
               }}
               className={cn(
-                'focus-ring relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full min-h-[48px] px-1 transition-transform duration-[90ms] active:scale-[0.93] cursor-pointer',
+                'focus-ring relative z-10 flex flex-1 flex-col items-center justify-center gap-1 rounded-full min-h-[52px] px-1 transition-transform duration-[90ms] active:scale-[0.93] cursor-pointer',
                 active ? 'text-ink' : 'text-ink-secondary',
               )}
             >
-              <span className="relative flex size-6 items-center justify-center">
+              <span className="relative flex size-7 items-center justify-center">
                 {active ? (
                   <ActiveIcon
-                    size={isCenter ? 21 : 20}
+                    size={isCenter ? 24 : 23}
                     style={{ color: 'var(--user-accent)' }}
                   />
                 ) : (
-                  <Icon size={isCenter ? 21 : 20} stroke={1.75} />
+                  <Icon size={isCenter ? 24 : 23} stroke={1.75} />
                 )}
                 {id === 'profile' && trashCount > 0 && !active && (
                   <span className="absolute right-0 top-0 size-1.5 rounded-full bg-[var(--user-accent)]" />
@@ -268,7 +268,7 @@ export const FloatingTabBar = memo(function FloatingTabBar({ activeTab, onSelect
               </span>
               <span
                 className={cn(
-                  'text-[10px] leading-[1.25] tracking-[-0.01em] truncate max-w-[64px]',
+                  'text-[11px] leading-[1.25] tracking-[-0.01em] truncate max-w-[72px]',
                   active ? 'font-semibold' : 'font-medium',
                 )}
                 style={active ? { color: 'var(--user-accent-text)' } : undefined}

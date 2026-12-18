@@ -277,7 +277,7 @@ export const FileCard = memo(function FileCard({
         )}
 
         {(quality || dur) && (
-          <span className="pointer-events-none absolute bottom-1 right-1 px-1 py-[1px] rounded-[4px] bg-black/70 text-[9.5px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
+          <span className="pointer-events-none absolute bottom-1.5 right-1.5 px-1.5 py-[2px] rounded-[5px] bg-black/70 text-[10px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
             {quality && <span className="font-bold">{quality}</span>}
             {quality && dur && <span className="opacity-45">·</span>}
             {dur && <span>{dur}</span>}
@@ -285,15 +285,15 @@ export const FileCard = memo(function FileCard({
         )}
       </div>
 
-      <div className="px-1.5 pt-1 pb-1 min-w-0 text-center">
-        <div className="text-[12px] font-medium text-ink truncate leading-[1.2]" title={item.name}>
+      <div className="px-2 pt-1.5 pb-1.5 min-w-0 text-center">
+        <div className="text-[13px] font-medium text-ink truncate leading-[1.25]" title={item.name}>
           {item.name}
         </div>
         {showSize && (
           <div
             data-testid="file-card-size"
             aria-hidden={isDir ? true : undefined}
-            className="mt-[1px] text-[10px] leading-[1.15] text-ink-muted tabular-data truncate text-center"
+            className="mt-0.5 text-[11px] leading-[1.2] text-ink-muted tabular-data truncate text-center"
           >
             {!isDir ? formatBytes(item.size) : '\u00A0'}
           </div>

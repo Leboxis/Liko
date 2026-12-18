@@ -84,9 +84,9 @@ export const FileGrid = memo(function FileGrid({
     setVirtualReady(parent.clientHeight > 0);
   }, []);
 
-  const columns = 3;
+  const columns = 2;
   const rowCount = Math.ceil(items.length / columns);
-  const estimateRow = aspect === '1:1' ? 150 : aspect === '16:10' ? 176 : 196;
+  const estimateRow = aspect === '1:1' ? 200 : aspect === '16:10' ? 220 : 260;
   const rowVirtualizer = useVirtualizer({
     count: virtualReady ? rowCount : 0,
     getScrollElement: () => scrollParent,
@@ -96,11 +96,11 @@ export const FileGrid = memo(function FileGrid({
 
   if (loading && items.length === 0) {
     return (
-      <div className="grid grid-cols-3 gap-2.5 px-3 pt-3 pb-28">
-        {Array.from({ length: 9 }).map((_, idx) => (
-          <div key={idx} className="flex flex-col gap-1">
+      <div className="grid grid-cols-2 gap-3 px-3 pt-3 pb-28">
+        {Array.from({ length: 6 }).map((_, idx) => (
+          <div key={idx} className="flex flex-col gap-1.5">
             <Skeleton className="aspect-[5/6] w-full rounded-squircle" />
-            <Skeleton className="mx-auto h-3 w-4/5 rounded-[5px]" />
+            <Skeleton className="mx-auto h-4 w-4/5 rounded-[5px]" />
           </div>
         ))}
       </div>
@@ -168,7 +168,7 @@ export const FileGrid = memo(function FileGrid({
                 ref={rowVirtualizer.measureElement}
                 data-index={virtualRow.index}
                 data-testid="file-grid-row"
-                className="absolute inset-x-0 top-0 grid grid-cols-3 gap-2.5 px-0 pb-2.5"
+                className="absolute inset-x-0 top-0 grid grid-cols-2 gap-3 px-0 pb-3"
                 style={{ transform: `translateY(${virtualRow.start}px)` }}
               >
                 {items.slice(start, start + columns).map((item, offset) => renderCard(item, start + offset))}
@@ -177,7 +177,7 @@ export const FileGrid = memo(function FileGrid({
           })}
         </div>
       ) : (
-        <div data-testid="file-grid-cols" className="grid grid-cols-3 gap-2.5 auto-rows-fr">
+        <div data-testid="file-grid-cols" className="grid grid-cols-2 gap-3 auto-rows-fr">
           {items.map((item, index) => renderCard(item, index))}
         </div>
       )}

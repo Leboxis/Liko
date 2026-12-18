@@ -54,62 +54,76 @@ export const MobileHeader = memo(function MobileHeader({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const hasOverflowMenu = Boolean(
-    onOpenFilters || onToggleViewMode || onToggleSelectMode || onRandomMedia || onEmptyTrash,
+    onOpenFilters || onToggleSelectMode || onRandomMedia || onEmptyTrash,
   );
 
   return (
     <>
       <header className="liko-glass sticky top-0 z-20 shrink-0 border-b border-border-subtle safe-top">
-        <div className="flex h-[54px] items-center justify-between gap-2 px-3">
+        <div className="flex h-[58px] items-center justify-between gap-2 px-3">
           <div className="flex min-w-0 flex-1 items-center gap-1">
             {canGoBack && onBack && (
               <button
                 type="button"
                 aria-label="Retour"
                 onClick={onBack}
-                className="hit-target focus-ring flex size-10 shrink-0 items-center justify-center rounded-full text-ink active:scale-[0.92] active:bg-surface-hover transition-transform duration-[90ms] cursor-pointer"
+                className="hit-target focus-ring flex size-11 shrink-0 items-center justify-center rounded-full text-ink active:scale-[0.92] active:bg-surface-hover transition-transform duration-[90ms] cursor-pointer"
               >
-                <IconChevronLeft size={22} stroke={1.9} />
+                <IconChevronLeft size={24} stroke={1.9} />
               </button>
             )}
             <div className="min-w-0 flex-1 pl-1">
-              <h1 className="truncate text-[18px] font-semibold leading-tight tracking-[-0.025em] text-ink">
+              <h1 className="truncate text-[20px] font-semibold leading-tight tracking-[-0.025em] text-ink">
                 {title}
               </h1>
               {subtitle && (
-                <p className="truncate text-[11px] font-medium text-ink-secondary tabular-data">
+                <p className="truncate text-[12px] font-medium text-ink-secondary tabular-data">
                   {subtitle}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
+            {viewMode && onToggleViewMode && (
+              <button
+                type="button"
+                aria-label={viewMode === 'grid' ? 'Vue liste' : 'Vue grille'}
+                onClick={onToggleViewMode}
+                className="hit-target focus-ring flex size-11 items-center justify-center rounded-full bg-tray border border-border-default text-ink active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer"
+              >
+                {viewMode === 'grid' ? (
+                  <IconList size={20} stroke={1.85} />
+                ) : (
+                  <IconLayoutGrid size={20} stroke={1.85} />
+                )}
+              </button>
+            )}
             {showSearch && onOpenSearch && (
               <button
                 type="button"
                 aria-label="Rechercher"
                 onClick={onOpenSearch}
-                className="hit-target focus-ring flex size-10 items-center justify-center rounded-full bg-tray border border-border-default text-ink active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer"
+                className="hit-target focus-ring flex size-11 items-center justify-center rounded-full bg-tray border border-border-default text-ink active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer"
               >
-                <IconSearch size={18} stroke={1.85} />
+                <IconSearch size={20} stroke={1.85} />
               </button>
             )}
             {hasOverflowMenu && (
               <button
                 type="button"
-                aria-label="Options d’affichage"
+                aria-label="Options"
                 onClick={() => setMenuOpen(true)}
                 className={cn(
-                  'hit-target focus-ring relative flex size-10 items-center justify-center rounded-full border active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer',
+                  'hit-target focus-ring relative flex size-11 items-center justify-center rounded-full border active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer',
                   hasActiveFilters || selecting
                     ? 'bg-[var(--user-accent)]/14 border-[var(--user-accent)]/40 text-[var(--user-accent-text)]'
                     : 'bg-tray border-border-default text-ink',
                 )}
               >
-                <IconDots size={19} stroke={1.9} />
+                <IconDots size={20} stroke={1.9} />
                 {(hasActiveFilters || selecting) && (
-                  <span className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--user-accent)]" />
+                  <span className="absolute right-2 top-2 size-2 rounded-full bg-[var(--user-accent)]" />
                 )}
               </button>
             )}
@@ -124,19 +138,9 @@ export const MobileHeader = memo(function MobileHeader({
             <DrawerTitle>Options</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-1 px-4 pb-6">
-            {viewMode && onToggleViewMode && (
-              <MenuRow
-                icon={viewMode === 'grid' ? <IconList size={19} /> : <IconLayoutGrid size={19} />}
-                label={viewMode === 'grid' ? 'Passer en vue liste' : 'Passer en vue grille'}
-                onClick={() => {
-                  onToggleViewMode();
-                  setMenuOpen(false);
-                }}
-              />
-            )}
             {onOpenFilters && (
               <MenuRow
-                icon={<IconAdjustmentsHorizontal size={19} />}
+                icon={<IconAdjustmentsHorizontal size={20} />}
                 label={hasActiveFilters ? 'Trier et filtrer (actifs)' : 'Trier et filtrer'}
                 accent={hasActiveFilters}
                 onClick={() => {
@@ -147,7 +151,7 @@ export const MobileHeader = memo(function MobileHeader({
             )}
             {onToggleSelectMode && (
               <MenuRow
-                icon={<IconCheckbox size={19} />}
+                icon={<IconCheckbox size={20} />}
                 label={selecting ? 'Quitter la sélection multiple' : 'Sélection multiple'}
                 accent={selecting}
                 onClick={() => {
@@ -158,7 +162,7 @@ export const MobileHeader = memo(function MobileHeader({
             )}
             {onRandomMedia && (
               <MenuRow
-                icon={<IconDice5 size={19} className={pickingRandom ? 'animate-pulse' : undefined} />}
+                icon={<IconDice5 size={20} className={pickingRandom ? 'animate-pulse' : undefined} />}
                 label="Ouvrir un média aléatoire"
                 onClick={() => {
                   setMenuOpen(false);
@@ -170,7 +174,7 @@ export const MobileHeader = memo(function MobileHeader({
               <>
                 <Separator className="my-1.5" />
                 <MenuRow
-                  icon={<IconTrashX size={19} />}
+                  icon={<IconTrashX size={20} />}
                   label="Vider la corbeille"
                   destructive
                   onClick={() => {
@@ -205,7 +209,7 @@ function MenuRow({
       type="button"
       onClick={onClick}
       className={cn(
-        'focus-ring flex min-h-[48px] w-full items-center gap-3 rounded-squircle px-3.5 text-[14.5px] font-medium active:bg-surface-hover transition-colors cursor-pointer',
+        'focus-ring flex min-h-[52px] w-full items-center gap-3 rounded-squircle px-4 text-[15px] font-medium active:bg-surface-hover transition-colors cursor-pointer',
         destructive ? 'text-danger' : accent ? 'text-[var(--user-accent-text)]' : 'text-ink',
       )}
     >

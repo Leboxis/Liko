@@ -31,7 +31,7 @@
   --cta-bg: #141416;
   --cta-bg-hover: #27272A;
   --cta-ink: #FFFFFF;
-  --user-accent: #FF007A;
+  --user-accent: #E91E63;
 
   --accent-blue: #008AFD;
   --accent-blue-vivid: #0066FF;
@@ -43,12 +43,12 @@
   --accent-orange-soft: #FFF4EC;
   --accent-purple: #5A0EF4;
   --accent-purple-soft: #F3EEFF;
-  --accent-pink: #FF007A;
+  --accent-pink: #E91E63;
   --accent-coral: #F5577A;
   --accent-emerald: #10B981;
 
   --user-accent-ink: #FFFFFF;
-  --user-accent-text: #C4005E;
+  --user-accent-text: #AD1457;
 
   /* --- Semantic Status --- */
   --danger: #C81E1E;
@@ -75,11 +75,11 @@
   --badge-neutral-bg: #F3F4F6;  --badge-neutral-ink: #52525B;
 
   /* --- Elevation Shadows --- */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--border-subtle);
-  --shadow-popover: 0 12px 32px -4px rgba(0, 0, 0, 0.10), 0 4px 12px -2px rgba(0, 0, 0, 0.05), 0 0 0 1px var(--border-default);
-  --shadow-dock: 0 10px 32px -4px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --shadow-fab-blue: 0 6px 18px rgba(0, 102, 255, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--border-subtle);
+  --shadow-popover: 0 16px 40px -4px rgba(0, 0, 0, 0.12), 0 6px 16px -2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border-default);
+  --shadow-dock: 0 12px 40px -4px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-fab-blue: 0 8px 24px rgba(0, 102, 255, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
 
   /* --- Concentric Border Radii --- */
   --radius-shell: 24px;
@@ -182,11 +182,11 @@
   --badge-amber-bg: rgba(245, 158, 11, 0.16);   --badge-amber-ink: #FCD34D;
   --badge-neutral-bg: rgba(255, 255, 255, 0.08); --badge-neutral-ink: #D4D4D8;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--border-subtle);
-  --shadow-popover: 0 18px 40px -6px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--border-default);
-  --shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  --shadow-fab-blue: 0 6px 18px rgba(0, 102, 255, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--border-subtle);
+  --shadow-popover: 0 20px 48px -6px rgba(0, 0, 0, 0.6), 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-default);
+  --shadow-dock: 0 16px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-fab-blue: 0 8px 24px rgba(0, 102, 255, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.22);
 
   --danger: #FF8A80;
   --danger-soft: rgba(255, 138, 128, 0.14);

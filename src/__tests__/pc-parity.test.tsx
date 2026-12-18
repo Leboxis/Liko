@@ -29,7 +29,7 @@ describe('PC Parity Features on Mobile', () => {
     expect(screen.getByText('3 sélectionnés')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Déplacer'));
     expect(onMove).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByText('Corbeille'));
+    fireEvent.click(screen.getByText('Supprimer'));
     expect(onTrash).toHaveBeenCalledOnce();
   });
 
