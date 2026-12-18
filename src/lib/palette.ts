@@ -23,6 +23,16 @@ export const TAG_COLOR_CHOICES: string[] = [
   '#06B6D4',
 ];
 
+export const TAG_COLOR_NAMES: Record<string, string> = {
+  '#FF007A': 'Rose Liko',
+  '#008AFD': 'Bleu iOS',
+  '#10B981': 'Émeraude',
+  '#F59E0B': 'Ambre',
+  '#8B5CF6': 'Violet',
+  '#EF4444': 'Rouge',
+  '#06B6D4': 'Cyan',
+};
+
 export const FOLDER_COLOR_CHOICES: string[] = [
   '#FF007A',
   '#008AFD',

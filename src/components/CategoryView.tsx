@@ -12,7 +12,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
-import { TAG_COLOR_CHOICES } from '@/lib/palette';
+import { accentTextInk, TAG_COLOR_CHOICES, TAG_COLOR_NAMES } from '@/lib/palette';
+import { usePrefsStore } from '@/stores/prefsStore';
 import type { Category } from '@/lib/tauri';
 
 const ORDER_STORAGE_KEY = 'liko-category-order';
@@ -56,6 +57,12 @@ export const CategoryView = memo(function CategoryView({
   const [name, setName] = useState('');
   const [color, setColor] = useState(TAG_COLOR_CHOICES[0]);
   const [saving, setSaving] = useState(false);
+  const themePref = usePrefsStore((s) => s.prefs.theme);
+  const dark =
+    themePref === 'dark' ||
+    (themePref === 'system' &&
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
 
   const orderedCategories = useMemo(() => {
     if (orderIds.length === 0) return categories;
@@ -173,7 +180,8 @@ export const CategoryView = memo(function CategoryView({
         <div data-testid="category-grid" className="grid grid-cols-2 gap-2.5">
           {orderedCategories.map((cat, idx) => {
             const isSelected = selectedIds.includes(cat.id);
-            const catColor = cat.color || 'var(--accent-blue)';
+            const catChipBg = cat.color ? `${cat.color}22` : 'var(--accent-blue-muted)';
+            const catInk = cat.color ? accentTextInk(cat.color, dark) : 'var(--user-accent-text)';
             return (
               <div
                 key={cat.id}
@@ -191,7 +199,7 @@ export const CategoryView = memo(function CategoryView({
                 <div className="flex items-center justify-between gap-1.5">
                   <span
                     className="flex size-8 items-center justify-center rounded-control"
-                    style={{ backgroundColor: `${catColor}22`, color: catColor }}
+                    style={{ backgroundColor: catChipBg, color: catInk }}
                   >
                     <IconTag size={16} stroke={1.9} />
                   </span>
@@ -291,7 +299,7 @@ export const CategoryView = memo(function CategoryView({
                 <button
                   key={c}
                   type="button"
-                  aria-label={`Couleur ${c}`}
+                  aria-label={`Couleur ${TAG_COLOR_NAMES[c] ?? c}`}
                   onClick={() => setColor(c)}
                   className={`hit-target focus-ring size-9 rounded-full cursor-pointer transition-transform duration-[90ms] ${
                     color === c ? 'scale-105 ring-2 ring-ink ring-offset-2 ring-offset-surface' : ''

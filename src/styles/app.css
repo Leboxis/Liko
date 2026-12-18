@@ -110,7 +110,7 @@ button,
 
 /* iOS 26 Liquid Glass dock & header surfaces */
 .liko-glass {
-  background: var(--bg-glass);
+  background: var(--glass-bg, var(--bg-glass));
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
 }
@@ -120,6 +120,21 @@ button,
   backdrop-filter: blur(26px) saturate(180%);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
   box-shadow: var(--shadow-dock);
+}
+
+/* Ambient color field rendered behind glass surfaces (Liquid Glass refonte) */
+.liko-ambient {
+  background-image:
+    radial-gradient(60% 42% at 10% 0%, color-mix(in srgb, var(--user-accent) 16%, transparent), transparent 70%),
+    radial-gradient(55% 38% at 95% 100%, color-mix(in srgb, var(--accent-blue) 14%, transparent), transparent 70%),
+    radial-gradient(50% 36% at 55% 45%, color-mix(in srgb, var(--accent-purple) 10%, transparent), transparent 70%);
+}
+
+.dark .liko-ambient {
+  background-image:
+    radial-gradient(60% 42% at 10% 0%, color-mix(in srgb, var(--user-accent) 22%, transparent), transparent 70%),
+    radial-gradient(55% 38% at 95% 100%, color-mix(in srgb, var(--accent-blue) 18%, transparent), transparent 70%),
+    radial-gradient(50% 36% at 55% 45%, color-mix(in srgb, var(--accent-purple) 14%, transparent), transparent 70%);
 }
 
 /* 60Hz eco mode: reduce GPU backdrop-filter cost for steady 60fps & battery life */

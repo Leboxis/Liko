@@ -37,7 +37,7 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
   return (
     <div className="flex flex-col gap-4 px-3 pt-3 pb-28">
       {/* Identity Card */}
-      <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+      <section className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Avatar className="size-13">
@@ -75,7 +75,7 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
         <span className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Espaces & Outils
         </span>
-        <div className="overflow-hidden rounded-sheet border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+        <div className="overflow-hidden rounded-sheet border border-border-subtle liko-glass shadow-[var(--shadow-card)]">
           <HubRow
             icon={<IconDatabase size={20} stroke={1.75} className="text-[var(--accent-purple)]" />}
             iconBg="bg-[var(--badge-purple-bg)]"

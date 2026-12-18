@@ -56,7 +56,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
 
   return (
     <div className="flex flex-col gap-4 px-3 pt-3 pb-28">
-      <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+      <section className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)]">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
             Quota kDrive
@@ -120,7 +120,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
         </div>
       ) : data ? (
         <>
-          <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+          <section className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)]">
             <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
               Répartition par type
             </span>
@@ -155,7 +155,7 @@ export function StorageView({ onOpenItem }: { onOpenItem: (item: FileItem) => vo
           </section>
 
           {largestFiles.length > 0 && (
-            <section className="rounded-sheet border border-border-subtle bg-surface p-4 shadow-[var(--shadow-card)]">
+            <section className="rounded-sheet border border-border-subtle liko-glass p-4 shadow-[var(--shadow-card)]">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
                 Fichiers les plus volumineux
               </span>

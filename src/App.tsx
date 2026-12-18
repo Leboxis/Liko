@@ -622,7 +622,7 @@ export default function App() {
   return (
     <div
       data-testid="liko-mobile-shell"
-      className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-canvas text-ink"
+      className="liko-ambient relative flex h-[100dvh] w-full flex-col overflow-hidden bg-canvas text-ink"
     >
       <MobileHeader
         title={headerTitle}

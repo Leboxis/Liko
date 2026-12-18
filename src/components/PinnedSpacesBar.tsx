@@ -31,7 +31,7 @@ export const PinnedSpacesBar = memo(function PinnedSpacesBar({
             className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border pl-2.5 pr-1.5 py-1.5 text-[12.5px] font-medium transition-colors ${
               active
                 ? 'border-[var(--user-accent)]/40 bg-[var(--user-accent)]/14 text-ink'
-                : 'border-border-subtle bg-surface text-ink'
+                : 'border-border-subtle liko-glass text-ink'
             }`}
           >
             <button

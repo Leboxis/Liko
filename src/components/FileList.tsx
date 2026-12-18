@@ -127,8 +127,8 @@ export const FileList = memo(function FileList({
               else onOpen(item);
             }
           }}
-          className={`liko-list-row flex min-h-[60px] min-w-0 items-center gap-3 rounded-squircle border bg-surface px-2.5 py-2 active:scale-[0.985] transition-transform duration-[90ms] cursor-pointer focus-ring ${
-            isSelected ? 'border-[var(--user-accent)] bg-surface-active' : 'border-border-subtle'
+          className={`liko-list-row liko-glass flex min-h-[60px] min-w-0 items-center gap-3 rounded-squircle border px-2.5 py-2 active:scale-[0.985] transition-transform duration-[90ms] cursor-pointer focus-ring ${
+            isSelected ? 'border-[var(--user-accent)] [--glass-bg:var(--bg-surface-active)]' : 'border-border-subtle'
           }`}
         >
           <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-control bg-tray">

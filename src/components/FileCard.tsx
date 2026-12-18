@@ -108,6 +108,7 @@ export const FileCard = memo(function FileCard({
   const imgRef = useRef<HTMLImageElement>(null);
   const longPressTimer = useRef<number | null>(null);
   const longPressed = useRef(false);
+  const pressOrigin = useRef<{ x: number; y: number } | null>(null);
   const [imgErr, setImgErr] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
 
@@ -132,13 +133,13 @@ export const FileCard = memo(function FileCard({
       const cat = categoryMap.get(categoryId);
       if (cat) {
         resolvedCats.push(cat);
-        if (resolvedCats.length >= 2) break;
+        if (resolvedCats.length >= 1) break;
       }
     }
   }
 
   const aspectClass =
-    aspect === '1:1' ? 'aspect-square' : aspect === '16:10' ? 'aspect-[4/3]' : 'aspect-[5/6]';
+    aspect === '1:1' ? 'aspect-square' : aspect === '16:10' ? 'aspect-[16/10]' : 'aspect-[4/3]';
 
   const clearTimer = () => {
     if (longPressTimer.current != null) {
@@ -154,18 +155,33 @@ export const FileCard = memo(function FileCard({
     <div
       role="button"
       tabIndex={0}
-      onPointerDown={() => {
+      onPointerDown={(e) => {
         longPressed.current = false;
         clearTimer();
+        pressOrigin.current = { x: e.clientX, y: e.clientY };
         if (item.type === 'dir') onIntent?.(item.id);
         longPressTimer.current = window.setTimeout(() => {
           longPressed.current = true;
+          pressOrigin.current = null;
           onOpenActions(item);
         }, 420);
       }}
-      onPointerUp={clearTimer}
-      onPointerCancel={clearTimer}
-      onPointerMove={clearTimer}
+      onPointerUp={() => {
+        clearTimer();
+        pressOrigin.current = null;
+      }}
+      onPointerCancel={() => {
+        clearTimer();
+        pressOrigin.current = null;
+      }}
+      onPointerMove={(e) => {
+        const origin = pressOrigin.current;
+        if (!origin) return;
+        if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 10) {
+          clearTimer();
+          pressOrigin.current = null;
+        }
+      }}
       onClick={() => {
         if (longPressed.current) return;
         if (selecting && onToggleSelect) {
@@ -182,8 +198,8 @@ export const FileCard = memo(function FileCard({
         }
       }}
       className={cn(
-        'liko-card group relative flex h-full flex-col overflow-hidden rounded-squircle border bg-surface transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--user-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas min-w-0',
-        selected ? 'border-[var(--user-accent)] bg-surface-active' : 'border-border-subtle',
+        'liko-card liko-glass group relative flex h-full flex-col overflow-hidden rounded-squircle border transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--user-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas min-w-0',
+        selected ? 'border-[var(--user-accent)] [--glass-bg:var(--bg-surface-active)]' : 'border-border-subtle',
       )}
     >
       <div
@@ -262,10 +278,10 @@ export const FileCard = memo(function FileCard({
 
         {showCategories && resolvedCats.length > 0 && (
           <div className="pointer-events-none absolute bottom-1 left-1 max-w-[58%] flex flex-nowrap items-center gap-0.5 overflow-hidden">
-            {resolvedCats.slice(0, 1).map((cat) => (
+            {resolvedCats.map((cat) => (
               <span
                 key={cat.id}
-                className="px-1.5 py-[1px] rounded-full text-[9px] leading-[11px] font-medium truncate min-w-0 bg-black/65 text-white"
+                className="px-1.5 py-[1px] rounded-full text-[9.5px] leading-[12px] font-medium truncate min-w-0 bg-black/65 text-white"
                 style={{
                   borderLeft: `2px solid ${cat.color || 'var(--user-accent)'}`,
                 }}
