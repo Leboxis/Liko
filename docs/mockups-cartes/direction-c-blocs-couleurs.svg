@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="1000" viewBox="0 0 1240 1000" font-family="'DejaVu Sans', Inter, -apple-system, 'Segoe UI', sans-serif">
+  <defs>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="14" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+    <linearGradient id="gradPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E91E63"/>
+      <stop offset="100%" stop-color="#F5577A"/>
+    </linearGradient>
+    <linearGradient id="gradBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#008AFD"/>
+      <stop offset="100%" stop-color="#0066FF"/>
+    </linearGradient>
+    <linearGradient id="gradPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5A0EF4"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <clipPath id="cardC1"><rect x="48" y="170" width="365" height="305" rx="20"/></clipPath>
+    <clipPath id="cardC2"><rect x="437" y="170" width="365" height="305" rx="20"/></clipPath>
+    <clipPath id="cardC3"><rect x="826" y="170" width="365" height="305" rx="20"/></clipPath>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L9 18"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3H4a1 1 0 0 0-1 1v7l9.6 9.6a2 2 0 0 0 2.8 0l5.2-5.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></g></symbol>
+  </defs>
+
+  <rect width="1240" height="1000" fill="#ECEBE6"/>
+
+  <text x="48" y="70" font-size="34" font-weight="700" fill="#111113">Direction C — Blocs colorés</text>
+  <text x="48" y="104" font-size="19" fill="#525866">Aplats saturés par type de fichier : une direction plus affirmée.</text>
+  <text x="1192" y="70" font-size="16" fill="#5F6673" text-anchor="end">Aperçu agrandi</text>
+  <text x="48" y="146" font-size="15" font-weight="700" letter-spacing="2" fill="#5F6673">CARTE DRIVE</text>
+
+  <!-- Carte dossier -->
+  <rect x="48" y="170" width="365" height="305" rx="20" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <g clip-path="url(#cardC1)">
+    <rect x="48" y="170" width="365" height="205" fill="url(#gradPink)"/>
+    <rect x="48" y="375" width="365" height="100" fill="#FFFFFF"/>
+  </g>
+  <use href="#i-folder" xlink:href="#i-folder" x="184" y="226" width="92" height="92" color="#FFFFFF"/>
+  <circle cx="377" cy="206" r="20" fill="#000000" opacity="0.18"/>
+  <use href="#i-dots" xlink:href="#i-dots" x="366" y="195" width="22" height="22" color="#FFFFFF"/>
+  <text x="68" y="419" font-size="24" font-weight="700" fill="#111113">Vacances 2025</text>
+  <text x="68" y="451" font-size="19" fill="#525866">1,2 Go · Dossier</text>
+
+  <!-- Carte image -->
+  <rect x="437" y="170" width="365" height="305" rx="20" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <g clip-path="url(#cardC2)">
+    <rect x="437" y="170" width="365" height="205" fill="url(#gradBlue)"/>
+    <rect x="437" y="375" width="365" height="100" fill="#FFFFFF"/>
+  </g>
+  <use href="#i-photo" xlink:href="#i-photo" x="573" y="226" width="92" height="92" color="#FFFFFF"/>
+  <circle cx="766" cy="206" r="20" fill="#000000" opacity="0.18"/>
+  <use href="#i-dots" xlink:href="#i-dots" x="755" y="195" width="22" height="22" color="#FFFFFF"/>
+  <text x="457" y="419" font-size="24" font-weight="700" fill="#111113">Plage.jpg</text>
+  <text x="457" y="451" font-size="19" fill="#525866">2,4 Mo · Image</text>
+
+  <!-- Carte vidéo -->
+  <rect x="826" y="170" width="365" height="305" rx="20" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <g clip-path="url(#cardC3)">
+    <rect x="826" y="170" width="365" height="205" fill="url(#gradPurple)"/>
+    <rect x="826" y="375" width="365" height="100" fill="#FFFFFF"/>
+  </g>
+  <circle cx="1008" cy="272" r="34" fill="#FFFFFF" opacity="0.25"/>
+  <use href="#i-play" xlink:href="#i-play" x="992" y="256" width="32" height="32" color="#FFFFFF"/>
+  <circle cx="1155" cy="206" r="20" fill="#000000" opacity="0.18"/>
+  <use href="#i-dots" xlink:href="#i-dots" x="1144" y="195" width="22" height="22" color="#FFFFFF"/>
+  <rect x="1059" y="325" width="118" height="36" rx="10" fill="#000000" opacity="0.35"/>
+  <text x="1118" y="348" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">HD · 12:30</text>
+  <text x="846" y="419" font-size="24" font-weight="700" fill="#111113">Interview.mp4</text>
+  <text x="846" y="451" font-size="19" fill="#525866">186 Mo · Vidéo</text>
+
+  <text x="48" y="612" font-size="15" font-weight="700" letter-spacing="2" fill="#5F6673">CARTE TAG</text>
+
+  <!-- Carte tag Photos -->
+  <rect x="48" y="630" width="365" height="170" rx="20" fill="#E91E63" filter="url(#cardShadow)"/>
+  <circle cx="94" cy="676" r="26" fill="#FFFFFF" opacity="0.22"/>
+  <use href="#i-tag" xlink:href="#i-tag" x="81" y="663" width="26" height="26" color="#FFFFFF"/>
+  <text x="68" y="742" font-size="23" font-weight="700" fill="#FFFFFF">Photos</text>
+  <text x="68" y="772" font-size="19" fill="#FFFFFF" opacity="0.85">24 éléments</text>
+
+  <!-- Carte tag Travail -->
+  <rect x="437" y="630" width="365" height="170" rx="20" fill="#008AFD" filter="url(#cardShadow)"/>
+  <circle cx="483" cy="676" r="26" fill="#FFFFFF" opacity="0.22"/>
+  <use href="#i-tag" xlink:href="#i-tag" x="470" y="663" width="26" height="26" color="#FFFFFF"/>
+  <text x="457" y="742" font-size="23" font-weight="700" fill="#FFFFFF">Travail</text>
+  <text x="457" y="772" font-size="19" fill="#FFFFFF" opacity="0.85">8 éléments</text>
+
+  <!-- Carte tag Voyages -->
+  <rect x="826" y="630" width="365" height="170" rx="20" fill="#10B981" filter="url(#cardShadow)"/>
+  <circle cx="872" cy="676" r="26" fill="#FFFFFF" opacity="0.22"/>
+  <use href="#i-tag" xlink:href="#i-tag" x="859" y="663" width="26" height="26" color="#FFFFFF"/>
+  <text x="846" y="742" font-size="23" font-weight="700" fill="#FFFFFF">Voyages</text>
+  <text x="846" y="772" font-size="19" fill="#FFFFFF" opacity="0.85">12 éléments</text>
+
+  <text x="48" y="866" font-size="20" font-weight="700" fill="#111113">Points clés</text>
+  <text x="48" y="904" font-size="18" fill="#525866">• Aplats saturés par type de fichier (rose dossier, bleu image, violet vidéo).</text>
+  <text x="48" y="936" font-size="18" fill="#525866">• Tags en cartes pleines colorées avec glyphe blanc.</text>
+  <text x="48" y="968" font-size="18" fill="#525866">• Direction audacieuse : à choisir si tu veux plus de caractère.</text>
+</svg>

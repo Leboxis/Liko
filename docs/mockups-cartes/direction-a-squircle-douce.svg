@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="1000" viewBox="0 0 1240 1000" font-family="'DejaVu Sans', Inter, -apple-system, 'Segoe UI', sans-serif">
+  <defs>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#000000" flood-opacity="0.08"/>
+    </filter>
+    <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EBF8FF"/>
+      <stop offset="100%" stop-color="#CCEAFF"/>
+    </linearGradient>
+    <linearGradient id="darkA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#18181A"/>
+      <stop offset="100%" stop-color="#2A2B30"/>
+    </linearGradient>
+    <radialGradient id="glowA">
+      <stop offset="0%" stop-color="#5A0EF4" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#5A0EF4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="mediaA1"><path d="M48 186 A16 16 0 0 1 64 170 H397 A16 16 0 0 1 413 186 V444 H48 Z"/></clipPath>
+    <clipPath id="mediaA2"><path d="M437 186 A16 16 0 0 1 453 170 H786 A16 16 0 0 1 802 186 V444 H437 Z"/></clipPath>
+    <clipPath id="mediaA3"><path d="M826 186 A16 16 0 0 1 842 170 H1175 A16 16 0 0 1 1191 186 V444 H826 Z"/></clipPath>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L9 18"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3H4a1 1 0 0 0-1 1v7l9.6 9.6a2 2 0 0 0 2.8 0l5.2-5.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3 1.1-6.5L2.6 9.3l6.5-.9z"/></symbol>
+  </defs>
+
+  <rect width="1240" height="1000" fill="#F4F3EF"/>
+
+  <text x="48" y="70" font-size="34" font-weight="700" fill="#111113">Direction A — Squircle douce</text>
+  <text x="48" y="104" font-size="19" fill="#525866">Évolution sobre de l’existant : mêmes surfaces, typographie et pastilles lisibles.</text>
+  <text x="1192" y="70" font-size="16" fill="#5F6673" text-anchor="end">Aperçu agrandi</text>
+  <text x="48" y="146" font-size="15" font-weight="700" letter-spacing="2" fill="#5F6673">CARTE DRIVE</text>
+
+  <!-- Carte dossier -->
+  <rect x="48" y="170" width="365" height="374" rx="16" fill="#F9F8F5" stroke="#000000" stroke-opacity="0.06" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <g clip-path="url(#mediaA1)"><rect x="48" y="170" width="365" height="274" fill="#E7E6E0"/></g>
+  <use href="#i-folder" xlink:href="#i-folder" x="150" y="227" width="160" height="160" color="#E91E63"/>
+  <circle cx="375" cy="208" r="21" fill="#000000" opacity="0.06"/>
+  <use href="#i-dots" xlink:href="#i-dots" x="363" y="196" width="24" height="24" color="#525866"/>
+  <text x="68" y="486" font-size="23" font-weight="600" fill="#111113">Vacances 2025</text>
+  <text x="68" y="518" font-size="19" fill="#5F6673">1,2 Go · Dossier</text>
+
+  <!-- Carte image -->
+  <rect x="437" y="170" width="365" height="374" rx="16" fill="#F9F8F5" stroke="#000000" stroke-opacity="0.06" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <g clip-path="url(#mediaA2)">
+    <rect x="437" y="170" width="365" height="274" fill="url(#skyA)"/>
+    <circle cx="722" cy="232" r="28" fill="#FBBF24"/>
+    <path d="M427 444 L527 300 L657 444 Z" fill="#93C5FD"/>
+    <path d="M537 444 L697 286 L822 444 Z" fill="#008AFD"/>
+    <path d="M697 444 L792 352 L852 444 Z" fill="#0066FF"/>
+  </g>
+  <use href="#i-star" xlink:href="#i-star" x="455" y="188" width="30" height="30" color="#FBBF24"/>
+  <circle cx="764" cy="208" r="21" fill="#000000" opacity="0.35"/>
+  <use href="#i-dots" xlink:href="#i-dots" x="752" y="196" width="24" height="24" color="#FFFFFF"/>
+  <rect x="451" y="394" width="118" height="36" rx="18" fill="#FFEBF4"/>
+  <circle cx="471" cy="412" r="5" fill="#E91E63"/>
+  <text x="485" y="418" font-size="18" font-weight="600" fill="#BE185D">Photos</text>
+  <text x="457" y="486" font-size="23" font-weight="600" fill="#111113">Plage.jpg</text>
+  <text x="457" y="518" font-size="19" fill="#5F6673">2,4 Mo · Image</text>
+
+  <!-- Carte vidéo -->
+  <rect x="826" y="170" width="365" height="374" rx="16" fill="#F9F8F5" stroke="#000000" stroke-opacity="0.06" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <g clip-path="url(#mediaA3)">
+    <rect x="826" y="170" width="365" height="274" fill="url(#darkA)"/>
+    <ellipse cx="1008" cy="307" rx="170" ry="130" fill="url(#glowA)"/>
+  </g>
+  <circle cx="1008" cy="307" r="36" fill="#FFFFFF" opacity="0.22"/>
+  <use href="#i-play" xlink:href="#i-play" x="991" y="290" width="34" height="34" color="#FFFFFF"/>
+  <circle cx="1153" cy="208" r="21" fill="#000000" opacity="0.35"/>
+  <use href="#i-dots" xlink:href="#i-dots" x="1141" y="196" width="24" height="24" color="#FFFFFF"/>
+  <rect x="1045" y="394" width="118" height="36" rx="10" fill="#000000" opacity="0.7"/>
+  <text x="1104" y="417" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">HD · 12:30</text>
+  <text x="846" y="486" font-size="23" font-weight="600" fill="#111113">Interview.mp4</text>
+  <text x="846" y="518" font-size="19" fill="#5F6673">186 Mo · Vidéo</text>
+
+  <text x="48" y="612" font-size="15" font-weight="700" letter-spacing="2" fill="#5F6673">CARTE TAG</text>
+
+  <!-- Carte tag Photos -->
+  <rect x="48" y="630" width="365" height="170" rx="16" fill="#F9F8F5" stroke="#000000" stroke-opacity="0.06" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="68" y="650" width="52" height="52" rx="14" fill="#FFEBF4"/>
+  <use href="#i-tag" xlink:href="#i-tag" x="80" y="662" width="28" height="28" color="#BE185D"/>
+  <text x="68" y="742" font-size="23" font-weight="600" fill="#111113">Photos</text>
+  <text x="68" y="772" font-size="19" fill="#5F6673">24 éléments</text>
+
+  <!-- Carte tag Travail -->
+  <rect x="437" y="630" width="365" height="170" rx="16" fill="#F9F8F5" stroke="#000000" stroke-opacity="0.06" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="457" y="650" width="52" height="52" rx="14" fill="#E8F0FF"/>
+  <use href="#i-tag" xlink:href="#i-tag" x="469" y="662" width="28" height="28" color="#1D4ED8"/>
+  <text x="457" y="742" font-size="23" font-weight="600" fill="#111113">Travail</text>
+  <text x="457" y="772" font-size="19" fill="#5F6673">8 éléments</text>
+
+  <!-- Carte tag Voyages -->
+  <rect x="826" y="630" width="365" height="170" rx="16" fill="#F9F8F5" stroke="#000000" stroke-opacity="0.06" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="846" y="650" width="52" height="52" rx="14" fill="#E3F7EC"/>
+  <use href="#i-tag" xlink:href="#i-tag" x="858" y="662" width="28" height="28" color="#12703A"/>
+  <text x="846" y="742" font-size="23" font-weight="600" fill="#111113">Voyages</text>
+  <text x="846" y="772" font-size="19" fill="#5F6673">12 éléments</text>
+
+  <text x="48" y="866" font-size="20" font-weight="700" fill="#111113">Points clés</text>
+  <text x="48" y="904" font-size="18" fill="#525866">• Typographie remixée : nom 13 px min, métadonnées 11 px, pastilles sémantiques pastel contrastées (WCAG AA).</text>
+  <text x="48" y="936" font-size="18" fill="#525866">• Ratio 4:3 corrigé, badges plus lisibles, grille 2 colonnes inchangée.</text>
+  <text x="48" y="968" font-size="18" fill="#525866">• Évolue l’existant sans rupture de style.</text>
+</svg>
