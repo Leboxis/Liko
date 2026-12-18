@@ -84,9 +84,9 @@ export const FileGrid = memo(function FileGrid({
     setVirtualReady(parent.clientHeight > 0);
   }, []);
 
-  const columns = 2;
+  const columns = 3;
   const rowCount = Math.ceil(items.length / columns);
-  const estimateRow = aspect === '1:1' ? 185 : aspect === '16:10' ? 125 : 145;
+  const estimateRow = aspect === '1:1' ? 170 : aspect === '16:10' ? 127 : 142;
   const skeletonAspect =
     aspect === '1:1' ? 'aspect-square' : aspect === '16:10' ? 'aspect-[16/10]' : 'aspect-[4/3]';
   const rowVirtualizer = useVirtualizer({
@@ -98,7 +98,7 @@ export const FileGrid = memo(function FileGrid({
 
   if (loading && items.length === 0) {
     return (
-      <div className="grid grid-cols-2 gap-3 px-3 pt-3 pb-28">
+      <div className="grid grid-cols-3 gap-3 px-3 pt-3 pb-28">
         {Array.from({ length: 6 }).map((_, idx) => (
           <Skeleton key={idx} className={`${skeletonAspect} w-full rounded-xl`} />
         ))}
@@ -167,7 +167,7 @@ export const FileGrid = memo(function FileGrid({
                 ref={rowVirtualizer.measureElement}
                 data-index={virtualRow.index}
                 data-testid="file-grid-row"
-                className="absolute inset-x-0 top-0 grid grid-cols-2 gap-3 px-0 pb-3"
+                className="absolute inset-x-0 top-0 grid grid-cols-3 gap-3 px-0 pb-3"
                 style={{ transform: `translateY(${virtualRow.start}px)` }}
               >
                 {items.slice(start, start + columns).map((item, offset) => renderCard(item, start + offset))}
@@ -176,7 +176,7 @@ export const FileGrid = memo(function FileGrid({
           })}
         </div>
       ) : (
-        <div data-testid="file-grid-cols" className="grid grid-cols-2 gap-3 auto-rows-fr">
+        <div data-testid="file-grid-cols" className="grid grid-cols-3 gap-3 auto-rows-fr">
           {items.map((item, index) => renderCard(item, index))}
         </div>
       )}

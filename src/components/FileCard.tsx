@@ -257,13 +257,13 @@ export const FileCard = memo(function FileCard({
         )}
 
         {showExtension && ext && resolvedCats.length === 0 && (
-          <span className="pointer-events-none absolute bottom-[70px] left-1 px-1 py-[1px] rounded-[4px] bg-canvas/85 text-[9.5px] font-semibold uppercase tracking-[0.04em] text-ink-secondary">
+          <span className="pointer-events-none absolute bottom-1 left-1 px-1 py-[1px] rounded-[4px] bg-canvas/85 text-[9.5px] font-semibold uppercase tracking-[0.04em] text-ink-secondary">
             {ext}
           </span>
         )}
 
         {showCategories && resolvedCats.length > 0 && (
-          <div className="pointer-events-none absolute bottom-[70px] left-1 max-w-[58%] flex flex-nowrap items-center gap-0.5 overflow-hidden">
+          <div className="pointer-events-none absolute bottom-1 left-1 max-w-[58%] flex flex-nowrap items-center gap-0.5 overflow-hidden">
             {resolvedCats.map((cat) => (
               <span
                 key={cat.id}
@@ -279,7 +279,7 @@ export const FileCard = memo(function FileCard({
         )}
 
         {(quality || dur) && (
-          <span className="pointer-events-none absolute bottom-[70px] right-1.5 px-1.5 py-[2px] rounded-[5px] bg-black/70 text-[10px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
+          <span className="pointer-events-none absolute bottom-1.5 right-1.5 px-1.5 py-[2px] rounded-[5px] bg-black/70 text-[10px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
             {quality && <span className="font-bold">{quality}</span>}
             {quality && dur && <span className="opacity-45">·</span>}
             {dur && <span>{dur}</span>}
@@ -287,15 +287,15 @@ export const FileCard = memo(function FileCard({
         )}
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 flex-col items-center gap-0.5 bg-gradient-to-t from-black/65 via-black/30 to-transparent px-2 pt-6 pb-2 text-center">
-        <div className="max-w-full text-[13px] font-medium text-white truncate leading-[1.25]" title={item.name}>
+      <div className="min-w-0 px-2 pt-1.5 pb-2 text-center">
+        <div className="text-[12px] font-medium text-ink truncate leading-[1.25]" title={item.name}>
           {item.name}
         </div>
         {showSize && (
           <div
             data-testid="file-card-size"
             aria-hidden={isDir ? true : undefined}
-            className="text-[11px] leading-[1.2] text-white/75 tabular-data truncate text-center"
+            className="mt-0.5 text-[10px] leading-[1.2] text-ink-muted tabular-data truncate text-center"
           >
             {!isDir ? formatBytes(item.size) : '\u00A0'}
           </div>

@@ -33,7 +33,7 @@ describe('FileGrid, FileList & MobileActionSheet', () => {
 
     const nameEl = screen.getByText(LONG_FILE.name);
     expect(nameEl).toHaveClass('truncate');
-    expect(screen.getByTestId('file-grid-cols')).toHaveClass('grid-cols-2');
+    expect(screen.getByTestId('file-grid-cols')).toHaveClass('grid-cols-3');
     expect(screen.getByTestId('file-card-size')).toHaveClass('text-center');
 
     expect(
