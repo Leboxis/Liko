@@ -75,10 +75,12 @@ describe('FileGrid, FileList & MobileActionSheet', () => {
         onTrash={noop}
       />,
     );
-    expect(screen.getByText('Aperçu QuickLook')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ouvrir' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retirer des favoris' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Renommer' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mettre à la corbeille' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Supprimer' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tags' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Annuler' })).toBeInTheDocument();
   });
 
   it('resolves category refs that only expose an id', () => {
@@ -120,6 +122,7 @@ describe('FileGrid, FileList & MobileActionSheet', () => {
         onTrash={vi.fn()}
       />,
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Tags' }));
     expect(screen.getAllByRole('button', { name: 'Clients' })[0]).toHaveClass(
       'bg-[var(--user-accent)]/14',
     );
