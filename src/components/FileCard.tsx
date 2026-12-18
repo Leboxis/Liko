@@ -1,7 +1,6 @@
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import {
   IconCheck,
-  IconDotsVertical,
   IconFile,
   IconFileCode,
   IconFileMusic,
@@ -198,19 +197,19 @@ export const FileCard = memo(function FileCard({
         }
       }}
       className={cn(
-        'liko-card liko-glass-card group relative flex h-full flex-col overflow-hidden rounded-xl border p-2.5 transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--user-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas min-w-0',
+        'liko-card liko-glass-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-[background-color,border-color,transform] duration-[90ms] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--user-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas min-w-0',
         selected ? '[--glass-bg:var(--bg-surface-active)] [--glass-border:var(--user-accent)]' : '',
       )}
     >
       <div
         className={cn(
-          'relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-sm bg-[var(--bg-glass-inset)]',
+          'relative flex w-full shrink-0 items-center justify-center overflow-hidden bg-[var(--bg-glass-inset)]',
           aspectClass,
         )}
       >
         {isDir ? (
           <IconFolderFilled
-            size={54}
+            size={64}
             style={{ color: item.color || 'var(--user-accent)' }}
           />
         ) : shouldAttemptThumb && !imgErr ? (
@@ -244,7 +243,7 @@ export const FileCard = memo(function FileCard({
           </span>
         )}
 
-        {selecting ? (
+        {selecting && (
           <span
             className={cn(
               'absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full border transition-colors',
@@ -255,29 +254,16 @@ export const FileCard = memo(function FileCard({
           >
             <IconCheck size={14} stroke={2.5} />
           </span>
-        ) : (
-          <button
-            type="button"
-            aria-label={`Actions pour ${item.name}`}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenActions(item);
-            }}
-            className="hit-target focus-ring absolute right-0.5 top-0.5 flex size-9 items-center justify-center rounded-full text-ink-secondary/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] active:scale-[0.9] transition-transform duration-[90ms] cursor-pointer"
-          >
-            <IconDotsVertical size={16} />
-          </button>
         )}
 
         {showExtension && ext && resolvedCats.length === 0 && (
-          <span className="pointer-events-none absolute bottom-1 left-1 px-1 py-[1px] rounded-[4px] bg-canvas/85 text-[9.5px] font-semibold uppercase tracking-[0.04em] text-ink-secondary">
+          <span className="pointer-events-none absolute bottom-[70px] left-1 px-1 py-[1px] rounded-[4px] bg-canvas/85 text-[9.5px] font-semibold uppercase tracking-[0.04em] text-ink-secondary">
             {ext}
           </span>
         )}
 
         {showCategories && resolvedCats.length > 0 && (
-          <div className="pointer-events-none absolute bottom-1 left-1 max-w-[58%] flex flex-nowrap items-center gap-0.5 overflow-hidden">
+          <div className="pointer-events-none absolute bottom-[70px] left-1 max-w-[58%] flex flex-nowrap items-center gap-0.5 overflow-hidden">
             {resolvedCats.map((cat) => (
               <span
                 key={cat.id}
@@ -293,7 +279,7 @@ export const FileCard = memo(function FileCard({
         )}
 
         {(quality || dur) && (
-          <span className="pointer-events-none absolute bottom-1.5 right-1.5 px-1.5 py-[2px] rounded-[5px] bg-black/70 text-[10px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
+          <span className="pointer-events-none absolute bottom-[70px] right-1.5 px-1.5 py-[2px] rounded-[5px] bg-black/70 text-[10px] font-medium tabular-data text-white/95 flex items-center gap-0.5 leading-tight">
             {quality && <span className="font-bold">{quality}</span>}
             {quality && dur && <span className="opacity-45">·</span>}
             {dur && <span>{dur}</span>}
@@ -301,15 +287,15 @@ export const FileCard = memo(function FileCard({
         )}
       </div>
 
-      <div className="px-1 pt-2 pb-0.5 min-w-0 text-center">
-        <div className="text-[13px] font-medium text-ink truncate leading-[1.25]" title={item.name}>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 flex-col items-center gap-0.5 bg-gradient-to-t from-black/65 via-black/30 to-transparent px-2 pt-6 pb-2 text-center">
+        <div className="max-w-full text-[13px] font-medium text-white truncate leading-[1.25]" title={item.name}>
           {item.name}
         </div>
         {showSize && (
           <div
             data-testid="file-card-size"
             aria-hidden={isDir ? true : undefined}
-            className="mt-0.5 text-[11px] leading-[1.2] text-ink-muted tabular-data truncate text-center"
+            className="text-[11px] leading-[1.2] text-white/75 tabular-data truncate text-center"
           >
             {!isDir ? formatBytes(item.size) : '\u00A0'}
           </div>

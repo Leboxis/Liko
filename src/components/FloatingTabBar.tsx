@@ -26,10 +26,10 @@ interface TabDef {
 }
 
 export const MOBILE_TABS: TabDef[] = [
+  { id: 'recents', label: 'Récents', Icon: IconClock, ActiveIcon: IconClockFilled },
+  { id: 'categories', label: 'Catégories', Icon: IconCategory, ActiveIcon: IconCategoryFilled },
   { id: 'drive', label: 'Drive', Icon: IconFolder, ActiveIcon: IconFolderFilled },
   { id: 'favorites', label: 'Favoris', Icon: IconStar, ActiveIcon: IconStarFilled },
-  { id: 'categories', label: 'Catégories', Icon: IconCategory, ActiveIcon: IconCategoryFilled },
-  { id: 'recents', label: 'Récents', Icon: IconClock, ActiveIcon: IconClockFilled },
   { id: 'profile', label: 'Profil', Icon: IconUser, ActiveIcon: IconUserFilled },
 ];
 

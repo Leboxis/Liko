@@ -4,18 +4,18 @@ import { FloatingTabBar } from '@/components/FloatingTabBar';
 import { TokenOnboardingModal } from '@/components/TokenOnboardingModal';
 
 describe('FloatingTabBar & TokenOnboardingModal', () => {
-  it('renders the 5 tabs in exact left-to-right order: Drive, Favoris, Catégories, Récents, Profil', () => {
+  it('renders the 5 tabs in exact left-to-right order: Récents, Catégories, Drive, Favoris, Profil', () => {
     const onSelect = vi.fn();
     render(<FloatingTabBar activeTab="drive" onSelect={onSelect} />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual([
+      'Récents',
+      'Catégories',
       'Drive',
       'Favoris',
-      'Catégories',
-      'Récents',
       'Profil',
     ]);
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
 
     fireEvent.click(tabs[4]);
     expect(onSelect).toHaveBeenCalledWith('profile');

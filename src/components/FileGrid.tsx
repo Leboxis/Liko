@@ -86,7 +86,7 @@ export const FileGrid = memo(function FileGrid({
 
   const columns = 2;
   const rowCount = Math.ceil(items.length / columns);
-  const estimateRow = aspect === '1:1' ? 230 : aspect === '16:10' ? 170 : 190;
+  const estimateRow = aspect === '1:1' ? 185 : aspect === '16:10' ? 125 : 145;
   const skeletonAspect =
     aspect === '1:1' ? 'aspect-square' : aspect === '16:10' ? 'aspect-[16/10]' : 'aspect-[4/3]';
   const rowVirtualizer = useVirtualizer({
@@ -100,10 +100,7 @@ export const FileGrid = memo(function FileGrid({
     return (
       <div className="grid grid-cols-2 gap-3 px-3 pt-3 pb-28">
         {Array.from({ length: 6 }).map((_, idx) => (
-          <div key={idx} className="flex flex-col gap-1.5">
-            <Skeleton className={`${skeletonAspect} w-full rounded-squircle`} />
-            <Skeleton className="mx-auto h-4 w-4/5 rounded-[5px]" />
-          </div>
+          <Skeleton key={idx} className={`${skeletonAspect} w-full rounded-xl`} />
         ))}
       </div>
     );

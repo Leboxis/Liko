@@ -36,8 +36,9 @@ describe('FileGrid, FileList & MobileActionSheet', () => {
     expect(screen.getByTestId('file-grid-cols')).toHaveClass('grid-cols-2');
     expect(screen.getByTestId('file-card-size')).toHaveClass('text-center');
 
-    fireEvent.click(screen.getByRole('button', { name: `Actions pour ${LONG_FILE.name}` }));
-    expect(onActions).toHaveBeenCalledWith(LONG_FILE);
+    expect(
+      screen.queryByRole('button', { name: `Actions pour ${LONG_FILE.name}` }),
+    ).not.toBeInTheDocument();
 
     rerender(
       <FileList
@@ -51,6 +52,8 @@ describe('FileGrid, FileList & MobileActionSheet', () => {
       />,
     );
     expect(screen.getByText(LONG_FILE.name)).toHaveClass('truncate');
+    fireEvent.click(screen.getByRole('button', { name: `Actions pour ${LONG_FILE.name}` }));
+    expect(onActions).toHaveBeenCalledWith(LONG_FILE);
   });
 
   it('renders MobileActionSheet actions for an item', () => {
