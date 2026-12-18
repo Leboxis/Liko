@@ -203,7 +203,7 @@ export const FileCard = memo(function FileCard({
     >
       <div
         className={cn(
-          'relative flex w-full shrink-0 items-center justify-center overflow-hidden bg-[var(--bg-glass-inset)]',
+          'relative flex w-full min-h-0 flex-1 items-center justify-center overflow-hidden bg-[var(--bg-glass-inset)]',
           aspectClass,
         )}
       >
@@ -287,7 +287,7 @@ export const FileCard = memo(function FileCard({
         )}
       </div>
 
-      <div className="min-w-0 px-2 pt-1.5 pb-2 text-center">
+      <div className="min-w-0 shrink-0 px-2 pt-1 pb-1.5 text-center">
         <div className="text-[12px] font-medium text-ink truncate leading-[1.25]" title={item.name}>
           {item.name}
         </div>

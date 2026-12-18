@@ -53,9 +53,7 @@ export const MobileHeader = memo(function MobileHeader({
 }: MobileHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const hasOverflowMenu = Boolean(
-    onOpenFilters || onToggleSelectMode || onRandomMedia || onEmptyTrash,
-  );
+  const hasOverflowMenu = Boolean(onOpenFilters || onToggleSelectMode || onEmptyTrash);
 
   return (
     <>
@@ -109,6 +107,16 @@ export const MobileHeader = memo(function MobileHeader({
                 <IconSearch size={20} stroke={1.85} />
               </button>
             )}
+            {onRandomMedia && (
+              <button
+                type="button"
+                aria-label="Ouvrir un média aléatoire"
+                onClick={onRandomMedia}
+                className="hit-target focus-ring flex size-11 items-center justify-center rounded-full bg-tray border border-border-default text-ink active:scale-[0.94] transition-transform duration-[90ms] cursor-pointer"
+              >
+                <IconDice5 size={20} className={pickingRandom ? 'animate-pulse' : undefined} />
+              </button>
+            )}
             {hasOverflowMenu && (
               <button
                 type="button"
@@ -157,16 +165,6 @@ export const MobileHeader = memo(function MobileHeader({
                 onClick={() => {
                   onToggleSelectMode();
                   setMenuOpen(false);
-                }}
-              />
-            )}
-            {onRandomMedia && (
-              <MenuRow
-                icon={<IconDice5 size={20} className={pickingRandom ? 'animate-pulse' : undefined} />}
-                label="Ouvrir un média aléatoire"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onRandomMedia();
                 }}
               />
             )}

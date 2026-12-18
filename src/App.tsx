@@ -635,7 +635,7 @@ export default function App() {
         onToggleViewMode={showFileControls ? handleToggleViewMode : undefined}
         hasActiveFilters={hasActiveFilters}
         onOpenFilters={showFileControls ? handleOpenFilters : undefined}
-        onRandomMedia={showFileControls && !inTrash ? handleRandomMedia : undefined}
+        onRandomMedia={!inTrash ? handleRandomMedia : undefined}
         pickingRandom={pickingRandom}
         selecting={isSelecting}
         onToggleSelectMode={showFileControls ? handleToggleSelectMode : undefined}
