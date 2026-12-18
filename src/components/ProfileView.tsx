@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import {
   IconChevronRight,
-  IconClock,
   IconDatabase,
+  IconSettings,
   IconTrash,
 } from '@tabler/icons-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { formatBytes } from '@/lib/format';
 import { useDriveStore } from '@/stores/driveStore';
 
-export type ProfileSubView = 'hub' | 'recents' | 'storage' | 'trash';
+export type ProfileSubView = 'hub' | 'storage' | 'trash' | 'settings';
 
 interface ProfileViewProps {
   onOpenSubView: (sub: Exclude<ProfileSubView, 'hub'>) => void;
@@ -70,20 +70,12 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
         </div>
       </section>
 
-      {/* Hub Navigation: Récents, Stockage, Corbeille */}
+      {/* Hub Navigation: Stockage, Corbeille, Réglages */}
       <section className="flex flex-col gap-1.5">
         <span className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Espaces & Outils
         </span>
         <div className="overflow-hidden rounded-sheet border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
-          <HubRow
-            icon={<IconClock size={20} stroke={1.75} className="text-[var(--accent-blue)]" />}
-            iconBg="bg-[var(--badge-blue-bg)]"
-            title="Récents"
-            subtitle="Fichiers ajoutés et modifiés récemment"
-            onClick={() => onOpenSubView('recents')}
-          />
-          <Separator />
           <HubRow
             icon={<IconDatabase size={20} stroke={1.75} className="text-[var(--accent-purple)]" />}
             iconBg="bg-[var(--badge-purple-bg)]"
@@ -100,6 +92,14 @@ export const ProfileView = memo(function ProfileView({ onOpenSubView }: ProfileV
             subtitle="Restaurer ou supprimer définitivement"
             badge={trashCount > 0 ? String(trashCount) : undefined}
             onClick={() => onOpenSubView('trash')}
+          />
+          <Separator />
+          <HubRow
+            icon={<IconSettings size={20} stroke={1.75} className="text-ink-secondary" />}
+            iconBg="bg-tray"
+            title="Réglages"
+            subtitle="Thème, performance et préférences"
+            onClick={() => onOpenSubView('settings')}
           />
         </div>
       </section>

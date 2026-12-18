@@ -23,15 +23,15 @@ describe('ProfileView & SettingsView', () => {
     document.documentElement.setAttribute('data-fps', '120');
   });
 
-  it('exposes Récents, Stockage, and Corbeille from ProfileView', () => {
+  it('exposes Stockage, Corbeille, and Réglages from ProfileView', () => {
     const onOpenSubView = vi.fn();
     render(<ProfileView onOpenSubView={onOpenSubView} />);
     fireEvent.click(screen.getByText('Stockage'));
     expect(onOpenSubView).toHaveBeenCalledWith('storage');
     fireEvent.click(screen.getByText('Corbeille'));
     expect(onOpenSubView).toHaveBeenCalledWith('trash');
-    fireEvent.click(screen.getByText('Récents'));
-    expect(onOpenSubView).toHaveBeenCalledWith('recents');
+    fireEvent.click(screen.getByText('Réglages'));
+    expect(onOpenSubView).toHaveBeenCalledWith('settings');
   });
 
   it('switches between 120Hz and 60Hz in SettingsView', () => {

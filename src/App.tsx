@@ -295,6 +295,8 @@ export default function App() {
         void openSpecialView('favorites');
       } else if (tab === 'categories') {
         void openSpecialView('categories', null);
+      } else if (tab === 'recents') {
+        void openSpecialView('recents');
       }
     },
     [activeTab, exitSelectMode, openFolder, openSpecialView],
@@ -339,8 +341,7 @@ export default function App() {
     (sub: Exclude<ProfileSubView, 'hub'>) => {
       exitSelectMode();
       setProfileSubView(sub);
-      if (sub === 'recents') void openSpecialView('recents');
-      else if (sub === 'trash') void openSpecialView('trash');
+      if (sub === 'trash') void openSpecialView('trash');
     },
     [exitSelectMode, openSpecialView],
   );
@@ -482,10 +483,7 @@ export default function App() {
   let canGoBack = false;
   let onBack: (() => void) | undefined;
 
-  if (activeTab === 'settings') {
-    headerTitle = 'Réglages';
-    headerSubtitle = refreshRate === '120hz' ? '120Hz Fluide' : '60Hz Éco';
-  } else if (activeTab === 'categories') {
+  if (activeTab === 'categories') {
     if (isCategoryDrill) {
       const activeCat = categories.find((c) => c.id === activeCategoryId);
       headerTitle =
@@ -502,6 +500,9 @@ export default function App() {
   } else if (activeTab === 'favorites') {
     headerTitle = 'Favoris';
     headerSubtitle = `${visibleItems.length} élément(s)`;
+  } else if (activeTab === 'recents') {
+    headerTitle = 'Récents';
+    headerSubtitle = `${visibleItems.length} élément(s)`;
   } else if (activeTab === 'profile') {
     if (profileSubView === 'hub') {
       headerTitle = 'Profil';
@@ -510,9 +511,9 @@ export default function App() {
       headerTitle = 'Stockage';
       canGoBack = true;
       onBack = () => setProfileSubView('hub');
-    } else if (profileSubView === 'recents') {
-      headerTitle = 'Récents';
-      headerSubtitle = `${visibleItems.length} élément(s)`;
+    } else if (profileSubView === 'settings') {
+      headerTitle = 'Réglages';
+      headerSubtitle = refreshRate === '120hz' ? '120Hz Fluide' : '60Hz Éco';
       canGoBack = true;
       onBack = () => setProfileSubView('hub');
     } else if (profileSubView === 'trash') {
@@ -545,8 +546,9 @@ export default function App() {
   const showFileControls =
     activeTab === 'drive' ||
     activeTab === 'favorites' ||
+    activeTab === 'recents' ||
     isCategoryDrill ||
-    (activeTab === 'profile' && (profileSubView === 'recents' || profileSubView === 'trash'));
+    (activeTab === 'profile' && profileSubView === 'trash');
 
   const hasActiveFilters =
     sortBy !== 'default' ||
@@ -641,6 +643,18 @@ export default function App() {
       />
 
       <main className="scroll-contain relative flex-1 min-h-0">
+        {showFileControls && hasActiveFilters && (
+          <div className="px-3 pt-2">
+            <button
+              type="button"
+              onClick={handleOpenFilters}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--user-accent)]/14 border border-[var(--user-accent)]/32 px-3 py-1.5 text-[12px] font-medium text-[var(--user-accent)] active:scale-[0.97] transition-transform cursor-pointer"
+            >
+              <span className="size-1.5 rounded-full bg-[var(--user-accent)]" />
+              Filtres actifs
+            </button>
+          </div>
+        )}
         {activeTab === 'drive' && !isSearchActive && (
           <>
             <PinnedSpacesBar
@@ -669,7 +683,6 @@ export default function App() {
           transition={pageTransition}
           className="min-h-full"
         >
-          {activeTab === 'settings' && <SettingsView />}
           {activeTab === 'categories' &&
             (isCategoryDrill ? (
               renderFiles('Aucun fichier dans cette catégorie')
@@ -692,6 +705,7 @@ export default function App() {
           {activeTab === 'drive' &&
             renderFiles(isSearchActive ? 'Aucun résultat' : 'Dossier vide', isSearchActive ? 'search' : 'drive')}
           {activeTab === 'favorites' && renderFiles('Aucun favori pour le moment', 'favorites')}
+          {activeTab === 'recents' && renderFiles('Aucun fichier récent', 'recents')}
           {activeTab === 'profile' && profileSubView === 'hub' && (
             <ProfileView onOpenSubView={handleOpenProfileSub} />
           )}
@@ -700,9 +714,7 @@ export default function App() {
               <StorageView onOpenItem={handleOpenItem} />
             </Suspense>
           )}
-          {activeTab === 'profile' &&
-            profileSubView === 'recents' &&
-            renderFiles('Aucun fichier récent', 'recents')}
+          {activeTab === 'profile' && profileSubView === 'settings' && <SettingsView />}
           {activeTab === 'profile' &&
             profileSubView === 'trash' &&
             renderFiles('La corbeille est vide', 'trash')}
@@ -715,9 +727,9 @@ export default function App() {
           type="button"
           aria-label="Ajouter un fichier ou dossier"
           onClick={() => setCreateMenuOpen(true)}
-          className="fixed right-4 bottom-[92px] z-20 flex size-13 items-center justify-center rounded-full bg-[var(--user-accent)] text-white shadow-[0_8px_22px_rgba(0,0,0,0.32)] active:scale-90 transition-transform cursor-pointer will-change-transform"
+          className="fixed right-4 bottom-[96px] z-20 flex size-14 items-center justify-center rounded-full bg-[var(--user-accent)] text-white shadow-[0_10px_28px_rgba(0,0,0,0.38),0_4px_12px_rgba(0,0,0,0.20)] active:scale-90 transition-transform cursor-pointer will-change-transform"
         >
-          <IconPlus size={24} stroke={2.2} />
+          <IconPlus size={26} stroke={2.4} />
         </button>
       )}
 

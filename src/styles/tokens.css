@@ -48,6 +48,7 @@
   --accent-emerald: #10B981;
 
   --user-accent-ink: #FFFFFF;
+  --user-accent-text: #C4005E;
 
   /* --- Semantic Status --- */
   --danger: #C81E1E;
@@ -158,6 +159,7 @@
   --cta-bg: #F4F4F6;
   --cta-bg-hover: #FFFFFF;
   --cta-ink: #141416;
+  --user-accent-text: #FF66B3;
 
   --accent-blue: #389BFF;
   --accent-blue-muted: rgba(56, 155, 255, 0.16);
@@ -238,6 +240,7 @@
 
   --color-cta: var(--cta-bg);
   --color-cta-ink: var(--cta-ink);
+  --color-user-accent-text: var(--user-accent-text);
   --color-accent-blue: var(--accent-blue);
   --color-accent-orange: var(--accent-orange);
   --color-accent-purple: var(--accent-purple);

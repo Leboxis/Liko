@@ -2,10 +2,10 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   IconCategory,
   IconCategoryFilled,
+  IconClock,
+  IconClockFilled,
   IconFolder,
   IconFolderFilled,
-  IconSettings,
-  IconSettingsFilled,
   IconStar,
   IconStarFilled,
   IconUser,
@@ -16,7 +16,7 @@ import { normalizeRefreshRate } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { usePrefsStore } from '@/stores/prefsStore';
 
-export type MobileTab = 'settings' | 'categories' | 'drive' | 'favorites' | 'profile';
+export type MobileTab = 'categories' | 'drive' | 'favorites' | 'recents' | 'profile';
 
 interface TabDef {
   id: MobileTab;
@@ -26,10 +26,10 @@ interface TabDef {
 }
 
 export const MOBILE_TABS: TabDef[] = [
-  { id: 'settings', label: 'Réglages', Icon: IconSettings, ActiveIcon: IconSettingsFilled },
-  { id: 'categories', label: 'Catégories', Icon: IconCategory, ActiveIcon: IconCategoryFilled },
   { id: 'drive', label: 'Drive', Icon: IconFolder, ActiveIcon: IconFolderFilled },
   { id: 'favorites', label: 'Favoris', Icon: IconStar, ActiveIcon: IconStarFilled },
+  { id: 'categories', label: 'Catégories', Icon: IconCategory, ActiveIcon: IconCategoryFilled },
+  { id: 'recents', label: 'Récents', Icon: IconClock, ActiveIcon: IconClockFilled },
   { id: 'profile', label: 'Profil', Icon: IconUser, ActiveIcon: IconUserFilled },
 ];
 

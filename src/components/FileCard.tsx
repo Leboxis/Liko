@@ -48,17 +48,17 @@ export function FileTypeIcon({ item, size = 30 }: { item: FileItem; size?: numbe
   const kind = classifyPreview(item.name, item.mime_type);
   switch (kind) {
     case 'image':
-      return <IconPhoto size={size} stroke={1.5} className="text-ink-muted" />;
+      return <IconPhoto size={size} stroke={1.5} style={{ color: 'var(--accent-blue)' }} />;
     case 'pdf':
-      return <IconFileTypePdf size={size} stroke={1.5} className="text-rose-400/80" />;
+      return <IconFileTypePdf size={size} stroke={1.5} style={{ color: 'var(--accent-pink)' }} />;
     case 'video':
-      return <IconMovie size={size} stroke={1.5} className="text-sky-400/80" />;
+      return <IconMovie size={size} stroke={1.5} style={{ color: 'var(--accent-purple)' }} />;
     case 'audio':
-      return <IconFileMusic size={size} stroke={1.5} className="text-violet-400/80" />;
+      return <IconFileMusic size={size} stroke={1.5} style={{ color: 'var(--accent-orange)' }} />;
     case 'text': {
       const ext = getExtension(item.name);
       return ['ts', 'tsx', 'js', 'jsx', 'rs', 'json', 'py', 'html', 'css'].includes(ext) ? (
-        <IconFileCode size={size} stroke={1.5} className="text-emerald-400/80" />
+        <IconFileCode size={size} stroke={1.5} style={{ color: 'var(--accent-emerald)' }} />
       ) : (
         <IconFileText size={size} stroke={1.5} className="text-ink-muted" />
       );
@@ -231,13 +231,13 @@ export const FileCard = memo(function FileCard({
         {selecting ? (
           <span
             className={cn(
-              'absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full border transition-colors',
+              'absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full border transition-colors',
               selected
                 ? 'border-transparent bg-[var(--user-accent)] text-white'
                 : 'border-white/70 bg-black/35 text-transparent',
             )}
           >
-            <IconCheck size={12} stroke={2.5} />
+            <IconCheck size={14} stroke={2.5} />
           </span>
         ) : (
           <button
@@ -248,9 +248,9 @@ export const FileCard = memo(function FileCard({
               e.stopPropagation();
               onOpenActions(item);
             }}
-            className="hit-target hit-target-sm focus-ring absolute right-0.5 top-0.5 flex size-7 items-center justify-center rounded-full text-ink-secondary/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] active:scale-[0.9] transition-transform duration-[90ms] cursor-pointer"
+            className="hit-target focus-ring absolute right-0.5 top-0.5 flex size-9 items-center justify-center rounded-full text-ink-secondary/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] active:scale-[0.9] transition-transform duration-[90ms] cursor-pointer"
           >
-            <IconDotsVertical size={13} />
+            <IconDotsVertical size={16} />
           </button>
         )}
 

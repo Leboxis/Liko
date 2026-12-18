@@ -175,13 +175,13 @@ export const FileList = memo(function FileList({
 
           {selecting ? (
             <span
-              className={`flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              className={`flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
                 isSelected
                   ? 'border-transparent bg-[var(--user-accent)] text-white'
                   : 'border-border-default bg-tray text-transparent'
               }`}
             >
-              <IconCheck size={14} stroke={2.5} />
+              <IconCheck size={16} stroke={2.5} />
             </span>
           ) : (
             <button
@@ -191,9 +191,9 @@ export const FileList = memo(function FileList({
                 e.stopPropagation();
                 onOpenActions(item);
               }}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-secondary active:bg-surface-hover cursor-pointer"
+              className="hit-target focus-ring flex size-11 shrink-0 items-center justify-center rounded-full text-ink-secondary active:bg-surface-hover cursor-pointer"
             >
-              <IconDotsVertical size={18} />
+              <IconDotsVertical size={20} />
             </button>
           )}
         </div>

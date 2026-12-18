@@ -74,9 +74,9 @@ export const BulkActionBar = memo(function BulkActionBar({
               type="button"
               aria-label="Annuler la sélection"
               onClick={onClear}
-              className="hit-target focus-ring flex size-7 items-center justify-center rounded-full bg-tray text-ink-secondary active:scale-95 transition-transform duration-[90ms] cursor-pointer"
+              className="hit-target focus-ring flex size-9 items-center justify-center rounded-full bg-tray text-ink-secondary active:scale-95 transition-transform duration-[90ms] cursor-pointer"
             >
-              <IconX size={14} />
+              <IconX size={16} />
             </button>
           </div>
         </div>

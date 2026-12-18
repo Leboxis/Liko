@@ -4,18 +4,18 @@ import { FloatingTabBar } from '@/components/FloatingTabBar';
 import { TokenOnboardingModal } from '@/components/TokenOnboardingModal';
 
 describe('FloatingTabBar & TokenOnboardingModal', () => {
-  it('renders the 5 tabs in exact left-to-right order: Réglages, Catégories, Drive, Favoris, Profil', () => {
+  it('renders the 5 tabs in exact left-to-right order: Drive, Favoris, Catégories, Récents, Profil', () => {
     const onSelect = vi.fn();
     render(<FloatingTabBar activeTab="drive" onSelect={onSelect} />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual([
-      'Réglages',
-      'Catégories',
       'Drive',
       'Favoris',
+      'Catégories',
+      'Récents',
       'Profil',
     ]);
-    expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
 
     fireEvent.click(tabs[4]);
     expect(onSelect).toHaveBeenCalledWith('profile');
@@ -61,19 +61,19 @@ describe('FloatingTabBar & TokenOnboardingModal', () => {
     const setCap = vi.fn();
     nav.setPointerCapture = setCap;
 
-    const settingsTab = screen.getByRole('tab', { name: 'Réglages' });
+    const driveTab = screen.getByRole('tab', { name: 'Drive' });
     act(() => {
       const down = new MouseEvent('pointerdown', { bubbles: true, clientX: 30, button: 0 });
       Object.defineProperty(down, 'pointerId', { value: 2 });
-      settingsTab.dispatchEvent(down);
+      driveTab.dispatchEvent(down);
       const up = new MouseEvent('pointerup', { bubbles: true, clientX: 30, button: 0 });
       Object.defineProperty(up, 'pointerId', { value: 2 });
-      settingsTab.dispatchEvent(up);
-      fireEvent.click(settingsTab);
+      driveTab.dispatchEvent(up);
+      fireEvent.click(driveTab);
     });
 
     expect(setCap).not.toHaveBeenCalled();
-    expect(onSelect).toHaveBeenCalledWith('settings');
+    expect(onSelect).toHaveBeenCalledWith('drive');
   });
 
   it('renders TokenOnboardingModal without exposing Drive ID', () => {
